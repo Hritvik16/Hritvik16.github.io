@@ -1,0 +1,146 @@
+[
+  {
+    "title": "Voxel Terraria Prototype",
+    "tagline": "A Unity voxel engine for a fully destructible island made of 10 cm blocks.",
+    "category": "Game Engine / Graphics",
+    "stack": [
+      "C#",
+      "Unity 6",
+      "HLSL compute shaders",
+      "Burst",
+      "URP"
+    ],
+    "highlights": [
+      "Raymarches 0.1 m voxels in a compute shader, with coarser 0.2 m and 0.4 m detail levels out to 290 m",
+      "Computes fluid movement on the GPU, while the CPU stays the only writer of terrain; a CPU reference version checks the GPU results",
+      "Generates a roughly 6 km island from a seed, with peaks up to 600 m, erosion, rivers and biomes, and streams it in chunks"
+    ],
+    "github_url": "https://github.com/Hritvik16/Voxel-Terraria-Prototype",
+    "live_url": null,
+    "image": "assets/voxel-terraria-prototype.webp",
+    "image_alt": "Cave opening in a grassy hillside made of small cubes"
+  },
+  {
+    "title": "Shift Alchemist",
+    "tagline": "An action game about flooding rooms, mixing chemicals and flipping gravity, made for GitHub Game Off 2026.",
+    "category": "Game",
+    "stack": [
+      "TypeScript",
+      "Three.js",
+      "Vite",
+      "Web Audio API",
+      "Node.js test runner"
+    ],
+    "highlights": [
+      "Simulates oil, water, cryo and acid as voxel cellular automata, with per-room ledgers that track fluid totals",
+      "Replays a run from its seed and recorded inputs, then hashes the world state to detect differences",
+      "Generates all visuals and audio in code, with no downloaded art or sound files"
+    ],
+    "github_url": "https://github.com/Hritvik16/Shift-Alchemist",
+    "live_url": "https://blackthunder666.itch.io/shift-alchemist",
+    "image": "assets/shift-alchemist.webp",
+    "image_alt": "Armored player facing enemies and glowing chemical reactions in a dark cargo bay"
+  },
+  {
+    "title": "Mars Survival Nav",
+    "tagline": "A 3D route planner for astronauts on foot, made for the 2026 NASA Space Apps Challenge.",
+    "category": "Simulation / Visualization",
+    "stack": [
+      "TypeScript",
+      "Three.js",
+      "Vite"
+    ],
+    "highlights": [
+      "Plans routes with A* over a 128 x 128 grid, weighing slope, sand, roughness, radiation and sunlight",
+      "Models oxygen, cooling water, battery, radio line of sight and the area an astronaut can safely walk back from",
+      "Loads each 2 km site from a 76 KB binary pack with no backend; the terrain is procedurally generated, not real elevation data"
+    ],
+    "github_url": "https://github.com/Hritvik16/mars-survival-nav",
+    "live_url": null,
+    "image": "assets/mars-survival-nav.webp",
+    "image_alt": "3D Martian terrain with waypoint markers and a control panel"
+  },
+  {
+    "title": "Wortis",
+    "tagline": "A falling-block word game with 3D letter cubes, playable in the browser.",
+    "category": "Game",
+    "stack": [
+      "C#",
+      "Unity 6",
+      "WebGL",
+      "URP",
+      "PlayFab"
+    ],
+    "highlights": [
+      "Drops rotatable letter cubes onto a five-column board, where completing a five-letter word clears the row",
+      "Adapts to phones with touch controls, a 30 fps cap, smaller shadow maps and cheaper bloom",
+      "Teaches the game through a wordless interactive tutorial, and hints when one letter would complete a word"
+    ],
+    "github_url": "https://github.com/Hritvik16/Wortis",
+    "live_url": "https://wortis.in/",
+    "image": "assets/wortis.webp",
+    "image_alt": "Letter cubes on a narrow board spelling S, M, A, R with one space left"
+  },
+  {
+    "title": "Rollback-Free Distributed Simulation",
+    "tagline": "Two simulation nodes that keep running through network lag instead of waiting for each other.",
+    "category": "Distributed Systems",
+    "stack": [
+      "Python",
+      "gRPC",
+      "Protocol Buffers",
+      "Matplotlib"
+    ],
+    "highlights": [
+      "Splits a grid across two gRPC workers and settles boundary conflicts with a fixed highest-state-wins rule, with no saved states or rollback",
+      "Sustained 771 ticks/s at 100 ms of simulated latency, against 9 ticks/s for the version that waits (warehouse simulation, 100 x 100 grid)",
+      "Tested on two simulations, warehouse robots and forest fire, across latencies from 0 to 100 ms"
+    ],
+    "github_url": "https://github.com/Hritvik16/CS-630-Project",
+    "live_url": null,
+    "image": "assets/cs-630-project.webp",
+    "image_alt": "Line charts of throughput against latency: the optimistic version stays level while the conservative one drops sharply"
+  },
+  {
+    "title": "Parallel Game of Life",
+    "tagline": "Conway's Game of Life on multicore CPUs, a cluster and a GPU. Built with Kaegan Koski.",
+    "category": "High-Performance Computing",
+    "stack": [
+      "C",
+      "OpenMP",
+      "MPI",
+      "CUDA",
+      "Slurm"
+    ],
+    "highlights": [
+      "Reached a 27x speedup with OpenMP on 32 threads, at 85% parallel efficiency (4096 x 4096 grid, 100 generations)",
+      "Ran 116x faster than one CPU thread with CUDA, and 4.3x faster than 32 threads",
+      "Found that a shared-memory CUDA kernel was slower than the simpler global-memory one (0.143 s against 0.114 s)"
+    ],
+    "github_url": "https://github.com/Hritvik16/uoregon-cs431531-f25-group",
+    "live_url": null,
+    "image": "assets/parallel-game-of-life.webp",
+    "image_alt": "Bar chart of run times: 13.246 s on one CPU thread, 0.488 s on 32 threads, 0.114 s on the GPU"
+  },
+  {
+    "title": "Battery Materials Property Analysis",
+    "tagline": "Testing how well a material's chemical formula predicts its battery performance. My solo version of a CS 553 team project with Daniel Kutnyi and Nabil Abdel-Rahman.",
+    "category": "Machine Learning",
+    "stack": [
+      "Python",
+      "TensorFlow / Keras",
+      "scikit-learn",
+      "pandas",
+      "Quarto"
+    ],
+    "highlights": [
+      "Turned a 214,617-record dataset into 3,027 rows of element composition and battery properties",
+      "Added chemistry-based features such as electronegativity, atomic radius, redox potential and element interactions",
+      "Improved on failing baselines, but accuracy stayed low: the best test R² was 0.16, for voltage, with 47% to 92% of values missing per property"
+    ],
+    "github_url": "https://github.com/Hritvik16/CS-670-Project",
+    "live_url": "https://hritvik16.github.io/CS-670-Project/",
+    "image": "assets/battery-materials.webp",
+    "image_alt": "Bar chart of missing data by battery property, from 47.0% for voltage to 91.7% for Coulombic efficiency"
+  }
+]
