@@ -6,8 +6,15 @@ My portfolio site: [hritvik16.github.io](https://hritvik16.github.io). Plain HTM
 
 Edit [`projects.json`](projects.json) and push to `main`. Cards and category filters are built from it.
 
-- `live_url`: use `null` if there is no demo.
+- `category`: used for the filter buttons.
+- `featured`: `true` shows the project as a large row at the top.
+- `live_url` and `github_url`: use `null` if there isn't one.
+- `live_label`: optional text for the demo link. The default is "Open demo".
+- `report`: `true` if `live_url` is a report, so it doesn't get a "Live demo" badge.
+- `credit`: optional line for teammates.
 - `image`: a 1200 × 675 WebP in `assets/`, ideally under 300 KB. Describe it in `image_alt`.
+
+The island at the top of the page is drawn by [`hero.js`](hero.js). [`demos/`](demos) holds demos that don't have their own repo.
 
 ## Preview locally
 

@@ -4,35 +4,63 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Hritvik Jekki Venkateshwarulu | Software Engineer</title>
-  <meta name="description" content="Projects by Hritvik Jekki Venkateshwarulu: backend, distributed systems, and real-time 3D and graphics.">
-  <meta name="theme-color" content="#15181b">
+  <meta name="description" content="Projects by Hritvik Jekki Venkateshwarulu: voxel engines, simulations, distributed systems and machine learning, with demos you can run in your browser.">
+  <meta name="theme-color" content="#0e5261">
   <link rel="canonical" href="https://hritvik16.github.io/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://hritvik16.github.io/">
   <meta property="og:title" content="Hritvik Jekki Venkateshwarulu">
-  <meta property="og:description" content="Backend, distributed systems, and real-time 3D and graphics.">
+  <meta property="og:description" content="Voxel engines, simulations and distributed systems, with demos you can run in your browser.">
   <meta property="og:image" content="https://hritvik16.github.io/assets/voxel-terraria-prototype.webp">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="projects.json" as="fetch" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..800&display=swap">
   <link rel="stylesheet" href="style.css">
+  <script src="hero.js" defer></script>
   <script src="main.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#projects">Skip to projects</a>
-  <header class="wrap">
-    <h1>Hritvik Jekki Venkateshwarulu</h1>
-    <p class="subtitle">Software Engineer — Backend, Distributed Systems &amp; Real-Time 3D/Graphics <span class="sep">|</span> MS CS, University of Oregon</p>
-    <nav aria-label="Profiles">
-      <a href="https://github.com/Hritvik16">GitHub</a>
-      <a href="https://www.linkedin.com/in/hritvik-jekki-venkateshwarulu">LinkedIn</a>
-    </nav>
+  <header class="hero">
+    <div class="wrap">
+      <div class="intro">
+        <h1>Hritvik Jekki Venkateshwarulu</h1>
+        <p class="lead">I build voxel engines, simulations and distributed systems. Many of them run right here in your browser.</p>
+        <p class="facts">Software engineer. MS in Computer Science, University of Oregon.</p>
+        <nav aria-label="Profiles">
+          <a class="button" href="#projects">See the projects</a>
+          <a href="https://github.com/Hritvik16">GitHub</a>
+          <a href="https://www.linkedin.com/in/hritvik-jekki-venkateshwarulu">LinkedIn</a>
+        </nav>
+      </div>
+      <button id="island" type="button" aria-label="Generate a new voxel island">
+        <canvas aria-hidden="true"></canvas>
+        <span>Click for a new island</span>
+      </button>
+    </div>
   </header>
-  <main class="wrap" id="projects">
-    <h2>Projects</h2>
-    <div id="filters" role="group" aria-label="Filter projects by category"></div>
-    <p id="status" class="visually-hidden" role="status"></p>
-    <div id="grid"></div>
-    <noscript><p>This page needs JavaScript to list projects. You can also see them on <a href="https://github.com/Hritvik16">GitHub</a>.</p></noscript>
+  <main id="projects">
+    <section class="wrap" aria-labelledby="featured-title">
+      <h2 id="featured-title">Featured</h2>
+      <div id="featured"></div>
+    </section>
+    <section class="wrap" aria-labelledby="all-title">
+      <div class="heading">
+        <h2 id="all-title">More projects</h2>
+        <div id="filters" role="group" aria-label="Filter projects"></div>
+      </div>
+      <p id="status" class="visually-hidden" role="status"></p>
+      <div id="grid"></div>
+      <noscript><p>This page needs JavaScript to list projects. You can also see them on <a href="https://github.com/Hritvik16">GitHub</a>.</p></noscript>
+    </section>
   </main>
+  <footer>
+    <div class="wrap">
+      <p>Want to talk about a project or a role?</p>
+      <a class="button" href="https://www.linkedin.com/in/hritvik-jekki-venkateshwarulu">Message me on LinkedIn</a>
+    </div>
+  </footer>
 </body>
 </html>

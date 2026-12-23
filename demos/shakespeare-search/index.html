@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shakespeare search</title>
+<meta name="description" content="Search 748 scenes from Shakespeare with two ranking models, side by side.">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1b1f);--ink:light-dark(#10262b,#e8f1f0);--soft:light-dark(#4c6166,#a3b8ba);--panel:light-dark(#eef5f3,#12292e);--line:light-dark(#cfdedb,#26434a);--sea:#0e5261;--hot:light-dark(#d9431f,#ff7d5c);--btn:light-dark(#0e5261,#e8f1f0);--btnink:light-dark(#fff,#0b1b1f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif}
+main{max-width:calc(1160px + 2*max(16px,3vw));margin:0 auto;padding:20px max(16px,3vw) 48px}
+header.top{background:var(--sea);color:#fff;padding:22px max(16px,3vw)}
+header.top>div{max-width:1160px;margin:0 auto;padding-inline:0}
+header.top a{color:#fff}
+.back{display:inline-block;font-size:14px;padding-block:6px}
+h1{margin:4px 0 6px;font-size:clamp(28px,4.4vw,42px);line-height:1.08;letter-spacing:-.02em;font-weight:700}
+header.top p{margin:0;max-width:68ch;color:#dcebea}
+h2{font-size:20px;line-height:1.25;margin:32px 0 8px}
+p{max-width:68ch}
+a{color:var(--hot);text-underline-offset:3px}
+.bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;margin-block:16px}
+label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
+label b{color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:min(240px,70vw);height:32px;accent-color:var(--hot)}
+select,button,input[type=search]{font:inherit;min-height:44px;border-radius:6px;padding:8px 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+button{cursor:pointer;background:var(--btn);color:var(--btnink);border-color:transparent;font-weight:600}
+button.quiet{background:var(--panel);color:var(--ink);border-color:var(--line)}
+button[aria-pressed=true]{background:var(--btn);color:var(--btnink)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+canvas{display:block;max-width:100%}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin:10px 0 0;padding:0}
+.stats div{display:grid}.stats dt{font-size:14px;color:var(--soft)}.stats dd{margin:0;font-size:24px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.note{font-size:14px;color:var(--soft)}
+form{display:flex;gap:10px;flex-wrap:wrap}input[type=search]{flex:1 1 260px;font-size:18px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+ol{list-style:none;margin:0;padding:0}li{padding-block:14px;border-top:1px solid var(--line)}li h3{margin:0;font-size:17px;display:flex;justify-content:space-between;gap:12px}li h3 span:last-child{font-weight:500;color:var(--soft);font-variant-numeric:tabular-nums}
+li p{margin:4px 0 0;font-size:15px;color:var(--soft)}mark{background:#ffd166;color:#10262b;border-radius:2px;padding-inline:2px}
+</style>
+</head>
+<body>
+<header class="top"><div>
+<a class="back" href="../../">Portfolio</a> &nbsp; <a class="back" href="https://github.com/Hritvik16/Hritvik16.github.io/tree/main/demos/shakespeare-search">Source on GitHub</a>
+<h1>Shakespeare search</h1>
+<p>Search 748 scenes from 37 plays. Two ranking models answer the same query side by side, so you can see where they disagree.</p>
+</div></header>
+<main>
+<form id="f"><input id="q" type="search" value="ghost spirit" aria-label="Search words" autocomplete="off"><button>Search</button></form>
+<div class="bar" id="ex"></div>
+<p id="status" role="status">Loading the plays…</p>
+<div class="cols"><section><h2>BM25</h2><p class="note">Rewards rare words, and matches in shorter scenes.</p><ol id="bm25"></ol></section>
+<section><h2>Query likelihood</h2><p class="note">Asks how likely each scene is to produce your words.</p><ol id="ql"></ol></section></div>
+<h2>How it works</h2>
+<p>The page builds an inverted index, which lists the scenes containing each word, then scores every matching scene. It all runs in your browser. The rankings are a JavaScript port of an earlier Python search engine.</p>
+</main>
+<script type="module">
+import { buildIndex, rank } from "./search.js";
+const $ = (id) => document.getElementById(id);
+const el = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+const title = (id) => id.split("_").map((w, i) => (i && /^(of|and|the|for|in|part)$/.test(w) ? w : w[0].toUpperCase() + w.slice(1))).join(" ").replace(/\b(Vi+|Iv|I+)\b/gi, (m) => m.toUpperCase());
+const place = (s) => { const [a, b] = s.split("."); return `act ${+a + 1}, scene ${+b + 1}`; };
+let scenes, data;
+function snippet(text, terms) {
+  const words = text.split(" ").filter(Boolean), p = el("p", "");
+  let best = 0, most = -1;
+  for (let i = 0; i < words.length; i++) if (terms.includes(words[i])) {
+    const n = new Set(words.slice(i, i + 24).filter((w) => terms.includes(w))).size;
+    if (n > most) { most = n; best = i; }
+  }
+  const from = Math.max(0, best - 6);
+  if (from) p.append("… ");
+  for (const w of words.slice(from, from + 30)) p.append(terms.includes(w) ? el("mark", w) : w, " ");
+  p.append("…");
+  return p;
+}
+function search() {
+  const terms = $("q").value.toLowerCase().replace(/[^a-z\s]/g, " ").split(/\s+/).filter(Boolean);
+  const known = terms.filter((t) => data.index.has(t)), missing = [...new Set(terms.filter((t) => !data.index.has(t)))];
+  const t0 = performance.now();
+  let total = 0;
+  for (const model of ["bm25", "ql"]) {
+    const hits = rank(data, terms, model);
+    total = hits.length;
+    $(model).replaceChildren(...hits.slice(0, 8).map(({ doc, score }) => {
+      const li = el("li", ""), h = el("h3", "");
+      h.append(el("span", `${title(scenes[doc][0])}, ${place(scenes[doc][1])}`), el("span", score.toFixed(2)));
+      li.append(h, snippet(scenes[doc][2], known));
+      return li;
+    }));
+  }
+  $("status").textContent = !terms.length ? "Type a word to search." : `${total} matching scenes, ranked twice in ${Math.max(1, Math.round(performance.now() - t0))} ms.` + (missing.length ? ` Not found in the plays: ${missing.join(", ")}.` : "");
+}
+$("f").onsubmit = (e) => { e.preventDefault(); if (data) search(); };
+for (const q of ["ghost spirit", "hope dream sleep", "fool jester player", "double toil and trouble", "wherefore art thou romeo"]) {
+  const b = el("button", q); b.type = "button"; b.className = "quiet"; b.onclick = () => { $("q").value = q; if (data) search(); }; $("ex").append(b);
+}
+try {
+  const r = await fetch("scenes.json");
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  scenes = await r.json(); data = buildIndex(scenes); search();
+} catch (e) { console.error(e); $("status").textContent = "The plays didn't load. Check your connection and refresh the page."; }
+</script>
+</body>
+</html>

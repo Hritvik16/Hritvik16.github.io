@@ -1,3 +1,4 @@
+const featured = document.getElementById("featured");
 const filters = document.getElementById("filters");
 const grid = document.getElementById("grid");
 const status = document.getElementById("status");
@@ -8,47 +9,52 @@ function el(tag, props = {}, ...children) {
   return node;
 }
 
-function list(className, items) {
-  return el("ul", { className }, ...items.map((text) => el("li", { textContent: text })));
-}
-
-function link(text, href, project, className = "") {
-  const a = el("a", { textContent: text, href, className });
+function link(text, href, project) {
+  const a = el("a", { textContent: text, href });
   a.setAttribute("aria-label", `${text}: ${project.title}`);
   return a;
 }
 
-function card(project, index) {
-  const links = el("div", { className: "links" });
-  if (project.live_url) links.append(link("Live Demo", project.live_url, project, "live"));
-  links.append(link("GitHub Repo", project.github_url, project));
+// A report is a live page, but not a demo.
+const isDemo = (project) => Boolean(project.live_url) && !project.report;
 
-  const article = el("article", { className: "card" });
-  if (project.image) {
-    article.append(el("img", {
-      loading: index < 3 ? "eager" : "lazy",
-      width: 1200,
-      height: 675,
-      alt: project.image_alt || "",
-      src: project.image,
-    }));
-  }
-  article.append(el("div", { className: "body" },
-    el("p", { className: "category", textContent: project.category }),
-    el("h3", { textContent: project.title }),
-    el("p", { className: "tagline", textContent: project.tagline }),
-    list("highlights", project.highlights),
-    list("stack", project.stack),
-    links,
-  ));
-  return article;
+function picture(project, eager) {
+  const img = el("img", {
+    loading: eager ? "eager" : "lazy",
+    width: 1200,
+    height: 675,
+    alt: project.image_alt || "",
+    src: project.image,
+  });
+  if (!project.live_url) return el("div", { className: "shot" }, img);
+  const a = el("a", { className: isDemo(project) ? "shot demo" : "shot", href: project.live_url }, img);
+  a.setAttribute("aria-label", `${project.live_label || "Open demo"}: ${project.title}`);
+  return a;
 }
 
-function show(projects, category) {
-  const visible = projects.filter((p) => category === "All" || p.category === category);
-  grid.replaceChildren(...visible.map(card));
+function card(project, eager = false) {
+  const body = el("div", { className: "body" },
+    el("h3", { textContent: project.title }),
+    el("p", { className: "tagline", textContent: project.tagline }));
+  if (project.credit) body.append(el("p", { className: "credit", textContent: project.credit }));
+  body.append(
+    el("ul", { className: "highlights" }, ...project.highlights.map((text) => el("li", { textContent: text }))),
+    el("p", { className: "stack", textContent: project.stack.join(", ") }));
+
+  const links = el("div", { className: "links" });
+  if (project.live_url) links.append(link(project.live_label || "Open demo", project.live_url, project));
+  if (project.github_url) links.append(link("View code", project.github_url, project));
+  if (links.children.length) body.append(links);
+  return el("article", {}, picture(project, eager), body);
+}
+
+const LIVE = "Live demos";
+
+function show(projects, filter) {
+  const visible = projects.filter((p) => filter === "All" || (filter === LIVE ? isDemo(p) : p.category === filter));
+  grid.replaceChildren(...visible.map((p) => card(p)));
   for (const button of filters.children) {
-    button.setAttribute("aria-pressed", String(button.textContent === category));
+    button.setAttribute("aria-pressed", String(button.textContent === filter));
   }
   status.textContent = `Showing ${visible.length} of ${projects.length} projects`;
 }
@@ -58,14 +64,16 @@ async function start() {
     const response = await fetch("projects.json");
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const projects = await response.json();
-    for (const category of ["All", ...new Set(projects.map((p) => p.category))]) {
+    featured.append(...projects.filter((p) => p.featured).map((p, i) => card(p, i === 0)));
+    const rest = projects.filter((p) => !p.featured);
+    for (const filter of ["All", LIVE, ...new Set(rest.map((p) => p.category))]) {
       filters.append(el("button", {
         type: "button",
-        textContent: category,
-        onclick: () => show(projects, category),
+        textContent: filter,
+        onclick: () => show(rest, filter),
       }));
     }
-    show(projects, "All");
+    show(rest, "All");
   } catch (error) {
     console.error(error);
     grid.append(el("p", {}, "The project list didn't load. You can see the projects on ",
