@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D Noita Prototype</title>
+<meta name="description" content="A voxel game where blood, acid, fire and flesh are simulated on your graphics card. Plays in the browser.">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..800&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f3eeee;--soft:#c9bcbf;--hot:#ff7d5c}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#120a0d;color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif}
+/* The picture is 16:10; keeping the canvas that shape keeps the HUD on it. */
+#game{position:fixed;inset:0;margin:auto;width:min(100vw,160vh);height:min(100vh,62.5vw);display:block;outline:0}
+#cover{position:fixed;inset:0;overflow:auto;display:grid;place-items:center;padding:24px;background:rgb(18 10 13 / .88)}
+#cover[hidden]{display:none}
+#cover>div{width:min(640px,100%)}
+h1{margin:4px 0 8px;font-size:clamp(30px,5vw,46px);line-height:1.08;letter-spacing:-.02em}
+p{margin:0 0 16px;max-width:62ch;color:var(--soft)}
+a{color:var(--ink);text-underline-offset:3px}
+#status{color:var(--ink);font-weight:600;min-height:1.55em}
+button{font:inherit;font-weight:700;min-height:48px;padding:10px 26px;border:0;border-radius:6px;background:var(--hot);color:#1d0d08;cursor:pointer}
+button[hidden]{display:none}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 20px;margin:0 0 22px}
+dt{font-weight:700}dd{margin:0;color:var(--soft)}
+.note{font-size:14px;margin-top:18px}
+</style>
+</head>
+<body>
+<canvas id="game" tabindex="0"></canvas>
+<div id="cover"><div>
+<a href="../../">Portfolio</a>
+<h1>3D Noita Prototype</h1>
+<p>You are an engineered cell fighting down through a living body. Blood, acid, fire and flesh are simulated voxel by voxel on your graphics card.</p>
+<dl>
+<dt>W A S D</dt><dd>Move. Hold Shift to sprint.</dd>
+<dt>Space</dt><dd>Jump. Hold to levitate.</dd>
+<dt>Mouse</dt><dd>Aim. Left and right buttons fire each hand.</dd>
+<dt>Q</dt><dd>Fire from the mouth.</dd>
+<dt>E</dt><dd>Interact.</dd>
+<dt>Esc</dt><dd>Pause and free the mouse.</dd>
+</dl>
+<p id="status" role="status">Loading…</p>
+<button id="play" hidden>Play</button>
+<p class="note">Runs best on a laptop or desktop with a recent graphics card. Progress is not saved.</p>
+</div></div>
+<script type="module">
+const cover = document.getElementById("cover"), status = document.getElementById("status");
+const play = document.getElementById("play"), canvas = document.getElementById("game");
+let failed = false;
+const fail = (text) => { failed = true; status.textContent = text; play.hidden = true; cover.hidden = false; };
+
+addEventListener("noita-ready", () => { if (failed) return; status.textContent = "Ready."; play.hidden = false; play.focus(); });
+addEventListener("noita-error", (e) => { console.error(e.detail); fail("The game stopped because of a graphics error. Reload the page to try again."); });
+addEventListener("error", (e) => { if (/unreachable|RuntimeError/.test(e.message)) fail("The game crashed. Reload the page to try again."); });
+canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+play.addEventListener("click", () => { cover.hidden = true; canvas.focus(); canvas.requestPointerLock(); });
+
+async function start() {
+  if (!matchMedia("(any-pointer: fine)").matches) return fail("This game needs a mouse and keyboard. Open it on a computer to play.");
+  const adapter = await navigator.gpu?.requestAdapter().catch(() => null);
+  if (!adapter) return fail("This browser can't run WebGPU, which the game needs. Try a current version of Chrome or Edge on a computer.");
+  const response = await fetch("game_bg.wasm");
+  if (!response.ok) return fail("The game could not be downloaded. Reload the page to try again.");
+  // The server may compress the file, so show megabytes received rather than a percentage.
+  let got = 0;
+  const counted = response.body.pipeThrough(new TransformStream({ transform(chunk, out) {
+    got += chunk.length; status.textContent = `Downloading, ${(got / 1e6).toFixed(1)} MB…`; out.enqueue(chunk);
+  } }));
+  const { default: init } = await import("./game.js");
+  const body = new Response(counted, { headers: { "Content-Type": "application/wasm" } });
+  const bytes = await body.arrayBuffer();
+  status.textContent = "Building the level. This can take a few seconds…";
+  await new Promise((r) => setTimeout(r, 60));
+  await init({ module_or_path: bytes });
+}
+start().catch((e) => { console.error(e); fail("The game could not start in this browser."); });
+</script>
+</body>
+</html>

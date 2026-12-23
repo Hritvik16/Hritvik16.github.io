@@ -85,7 +85,8 @@
       "Saves and restores the whole world, down to each voxel, the enemies and shots in flight"
     ],
     "github_url": null,
-    "live_url": null,
+    "live_url": "demos/noita/",
+    "live_label": "Play in browser",
     "image": "assets/noita-prototype.webp",
     "image_alt": "Small armored character facing a large pale creature in a red, fleshy arena"
   },
