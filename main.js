@@ -34,6 +34,7 @@ function picture(project, eager) {
 
 function card(project, eager = false) {
   const body = el("div", { className: "body" },
+    el("p", { className: "date", textContent: project.date }),
     el("h3", { textContent: project.title }),
     el("p", { className: "tagline", textContent: project.tagline }));
   if (project.credit) body.append(el("p", { className: "credit", textContent: project.credit }));

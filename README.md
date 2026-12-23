@@ -6,6 +6,7 @@ My portfolio site: [hritvik16.github.io](https://hritvik16.github.io). Plain HTM
 
 Edit [`projects.json`](projects.json) and push to `main`. Cards and category filters are built from it.
 
+- `date`: when the project was made, such as `Nov 2026`.
 - `category`: used for the filter buttons.
 - `featured`: `true` shows the project as a large row at the top.
 - `live_url` and `github_url`: use `null` if there isn't one.

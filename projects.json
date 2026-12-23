@@ -1,6 +1,7 @@
 [
   {
     "title": "Voxel Terraria Prototype",
+    "date": "Jul 2026 to now",
     "tagline": "A Unity voxel engine for a fully destructible island made of 10 cm blocks.",
     "category": "Games and graphics",
     "stack": [
@@ -23,6 +24,7 @@
   },
   {
     "title": "Shift Alchemist",
+    "date": "Nov 2026",
     "tagline": "An action game about flooding rooms, mixing chemicals and flipping gravity, made for GitHub Game Off 2026.",
     "category": "Games and graphics",
     "stack": [
@@ -46,6 +48,7 @@
   },
   {
     "title": "Mars Survival Nav",
+    "date": "Nov 2026",
     "tagline": "A 3D route planner for astronauts on foot, made for the 2026 NASA Space Apps Challenge.",
     "category": "Games and graphics",
     "stack": [
@@ -66,6 +69,7 @@
   },
   {
     "title": "3D Noita Prototype",
+    "date": "Dec 2026 to now",
     "featured": true,
     "tagline": "A voxel-destruction roguelite where blood, oil, lava and rock are all simulated. Inspired by Noita.",
     "category": "Games and graphics",
@@ -87,6 +91,7 @@
   },
   {
     "title": "Wortis",
+    "date": "2024 to 2026",
     "tagline": "A falling-block word game with 3D letter cubes, playable in the browser.",
     "category": "Games and graphics",
     "stack": [
@@ -109,6 +114,7 @@
   },
   {
     "title": "Rollback-Free Distributed Simulation",
+    "date": "Jun 2026",
     "tagline": "Two simulation nodes that keep running through network lag instead of waiting for each other.",
     "category": "Systems and simulation",
     "stack": [
@@ -129,6 +135,7 @@
   },
   {
     "title": "Parallel Game of Life",
+    "date": "Fall 2025",
     "tagline": "Conway's Game of Life on multicore CPUs, a cluster and a GPU, with a version to play with in your browser.",
     "category": "Systems and simulation",
     "stack": [
@@ -151,6 +158,7 @@
   },
   {
     "title": "Island Generator",
+    "date": "Nov 2025",
     "tagline": "Sculpt 3D islands from layered noise. Inspired by the islands of One Piece.",
     "category": "Games and graphics",
     "stack": [
@@ -171,6 +179,7 @@
   },
   {
     "title": "Epidemic on a Network",
+    "date": "Mar 2025",
     "tagline": "How an outbreak moves between connected towns, computed in parallel.",
     "credit": "Built with teammates.",
     "category": "Systems and simulation",
@@ -193,6 +202,7 @@
   },
   {
     "title": "Shakespeare Search",
+    "date": "Spring 2020",
     "tagline": "A search engine for 748 scenes, with two ranking models compared side by side.",
     "category": "AI and search",
     "stack": [
@@ -212,6 +222,7 @@
   },
   {
     "title": "Attacking and Defending RAG Systems",
+    "date": "Mar 2026",
     "tagline": "Can an attacker trick an AI assistant into leaking its private documents?",
     "credit": "Built with Zhisheng Qi, on top of an open-source attack framework.",
     "category": "AI and search",
@@ -234,6 +245,7 @@
   },
   {
     "title": "Battery Materials Property Analysis",
+    "date": "Mar 2025",
     "tagline": "Testing how well a material's chemical formula predicts its battery performance.",
     "category": "AI and search",
     "stack": [
@@ -258,6 +270,7 @@
   },
   {
     "title": "Planets",
+    "date": "Nov 2020",
     "tagline": "A procedural planet in Unity, from my early graphics experiments.",
     "category": "Games and graphics",
     "stack": [
