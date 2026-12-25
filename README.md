@@ -15,7 +15,7 @@ Edit [`projects.json`](projects.json) and push to `main`. Cards and category fil
 - `credit`: optional line for teammates.
 - `image`: a 1200 × 675 WebP in `assets/`, ideally under 300 KB. Describe it in `image_alt`.
 
-The island at the top of the page is drawn by [`hero.js`](hero.js). [`demos/`](demos) holds demos that don't have their own repo.
+The island at the top of the page is drawn by [`hero.js`](hero.js). [`demos/`](demos) holds demos that don't have their own repo. [`reports/`](reports) holds project reports.
 
 ## Preview locally
 
