@@ -124,7 +124,7 @@
     "title": "Rollback-Free Distributed Simulation",
     "date": "Jun 2026",
     "tagline": "Two simulation nodes that keep running through network lag instead of waiting for each other.",
-    "category": "Systems and simulation",
+    "category": "Systems and web",
     "stack": [
       "Python",
       "gRPC",
@@ -146,7 +146,7 @@
     "title": "Parallel Game of Life",
     "date": "Fall 2025",
     "tagline": "Conway's Game of Life on multicore CPUs, a cluster and a GPU, with a version to play with in your browser.",
-    "category": "Systems and simulation",
+    "category": "Systems and web",
     "stack": [
       "C",
       "OpenMP",
@@ -193,7 +193,7 @@
     "date": "Mar 2025",
     "tagline": "How an outbreak moves between connected towns, computed in parallel.",
     "credit": "Built with project partners.",
-    "category": "Systems and simulation",
+    "category": "Systems and web",
     "stack": [
       "Python",
       "NumPy",
@@ -211,6 +211,28 @@
     "image": "assets/epidemic-network.webp",
     "image_alt": "Network of towns with an outbreak spreading in orange",
     "report_url": "reports/epidemic-network/"
+  },
+  {
+    "title": "Resonance",
+    "date": "May to Sep 2019",
+    "tagline": "A question-and-answer site with accounts, votes, comments, blogs and search.",
+    "category": "Systems and web",
+    "stack": [
+      "React",
+      "Node.js",
+      "Express",
+      "MySQL"
+    ],
+    "highlights": [
+      "Full web app: React front end, Node.js server and MySQL database",
+      "Search as you type, cutting words to their roots to find matches",
+      "Started again in 2026, seven years after its last change, with its main features working"
+    ],
+    "github_url": null,
+    "live_url": null,
+    "image": "assets/resonance.webp",
+    "image_alt": "Resonance feed showing a question about tides with one answer",
+    "report_url": "reports/resonance/"
   },
   {
     "title": "Shakespeare Search",
@@ -258,6 +280,28 @@
     "report_url": "reports/rag-security/"
   },
   {
+    "title": "Detecting AI-Generated Flower Images",
+    "date": "Jun 2025",
+    "tagline": "Seven models try to tell real flower photos from AI-made ones.",
+    "category": "AI and search",
+    "stack": [
+      "Python",
+      "TensorFlow / Keras",
+      "scikit-learn",
+      "OpenCV"
+    ],
+    "highlights": [
+      "A fine-tuned MobileNetV2 was right 79% of the time, against 70% for the best model that saw only brightness",
+      "Rechecked the six simple models on 15 data splits; the random forest held at 69%",
+      "The test set was small, at 189 images"
+    ],
+    "github_url": null,
+    "live_url": null,
+    "image": "assets/ai-flower-images.webp",
+    "image_alt": "Bar chart: 79% accuracy for the model that sees the picture, 70% for the best that sees only brightness",
+    "report_url": "reports/ai-flower-images/"
+  },
+  {
     "title": "Battery Materials Property Analysis",
     "date": "Mar 2025",
     "tagline": "Testing how well a material's chemical formula predicts its battery performance.",
@@ -278,10 +322,31 @@
     "live_url": "https://hritvik16.github.io/CS-670-Project/",
     "image": "assets/battery-materials.webp",
     "image_alt": "Bar chart of missing data by battery property, from 47.0% for voltage to 91.7% for Coulombic efficiency",
-    "live_label": "Technical report",
+    "live_label": "Original write-up",
     "credit": "My solo version of a CS 553 project made with two partners.",
     "report": true,
     "report_url": "reports/battery-materials/"
+  },
+  {
+    "title": "Graph Network Depth Study",
+    "date": "Dec 2024",
+    "tagline": "Do more layers help a neural network that learns from connections?",
+    "category": "AI and search",
+    "stack": [
+      "Python",
+      "PyTorch",
+      "PyTorch Geometric"
+    ],
+    "highlights": [
+      "Tested three network types with one to five layers on four public datasets",
+      "On the word graph, GCN fell from 44% to 26% accuracy between two and five layers, while GraphSAGE held above 71%",
+      "Found that accuracy was misleading on two of the four datasets"
+    ],
+    "github_url": null,
+    "live_url": null,
+    "image": "assets/graph-network-depth.webp",
+    "image_alt": "Line chart: GraphSAGE stays near 71% as layers are added while GCN falls to 26%",
+    "report_url": "reports/graph-network-depth/"
   },
   {
     "title": "Planets",

@@ -23,7 +23,17 @@
 </head>
 <body>
   <a class="skip" href="#projects">Skip to projects</a>
-  <header class="hero">
+  <div class="top">
+    <nav class="wrap" aria-label="Main">
+      <a class="name" href="#top">Hritvik JV</a>
+      <a href="#projects">Featured</a>
+      <a href="#games">Games</a>
+      <a href="#systems">Systems</a>
+      <a href="#ai">AI</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+  <header class="hero" id="top">
     <div class="wrap">
       <div class="intro">
         <h1>Hritvik Jekki Venkateshwarulu</h1>
@@ -44,19 +54,12 @@
   <main id="projects">
     <section class="wrap" aria-labelledby="featured-title">
       <h2 id="featured-title">Featured</h2>
-      <div id="featured"></div>
+      <div id="featured" class="grid"></div>
     </section>
-    <section class="wrap" aria-labelledby="all-title">
-      <div class="heading">
-        <h2 id="all-title">More projects</h2>
-        <div id="filters" role="group" aria-label="Filter projects"></div>
-      </div>
-      <p id="status" class="visually-hidden" role="status"></p>
-      <div id="grid"></div>
-      <noscript><p>This page needs JavaScript to list projects. You can also see them on <a href="https://github.com/Hritvik16">GitHub</a>.</p></noscript>
-    </section>
+    <div id="groups"></div>
+    <noscript><p class="wrap">This page needs JavaScript to list projects. You can also see them on <a href="https://github.com/Hritvik16">GitHub</a>.</p></noscript>
   </main>
-  <footer>
+  <footer id="contact">
     <div class="wrap">
       <p>Want to talk about a project or a role?</p>
       <a class="button" href="https://www.linkedin.com/in/hritvik-jekki-venkateshwarulu">Message me on LinkedIn</a>

@@ -1,7 +1,5 @@
 const featured = document.getElementById("featured");
-const filters = document.getElementById("filters");
-const grid = document.getElementById("grid");
-const status = document.getElementById("status");
+const groups = document.getElementById("groups");
 
 function el(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props);
@@ -15,72 +13,58 @@ function link(text, href, project) {
   return a;
 }
 
-// A report is a live page, but not a demo.
-const isDemo = (project) => Boolean(project.live_url) && !project.report;
-
-function picture(project, eager) {
-  const img = el("img", {
-    loading: eager ? "eager" : "lazy",
-    width: 1200,
-    height: 675,
-    alt: project.image_alt || "",
-    src: project.image,
-  });
-  const href = project.live_url || project.report_url;
-  if (!href) return el("div", { className: "shot" }, img);
-  const a = el("a", { className: isDemo(project) ? "shot demo" : "shot", href }, img);
-  const label = project.live_url ? project.live_label || "Open demo" : "Read the report";
-  a.setAttribute("aria-label", `${label}: ${project.title}`);
-  return a;
-}
-
+// Each card shows a picture, one sentence and its links. The rest is folded away.
 function card(project, eager = false) {
-  const body = el("div", { className: "body" },
-    el("p", { className: "date", textContent: project.date }),
-    el("h3", { textContent: project.title }),
-    el("p", { className: "tagline", textContent: project.tagline }));
-  if (project.credit) body.append(el("p", { className: "credit", textContent: project.credit }));
-  body.append(
-    el("ul", { className: "highlights" }, ...project.highlights.map((text) => el("li", { textContent: text }))),
-    el("p", { className: "stack", textContent: project.stack.join(", ") }));
+  const img = el("img", {
+    loading: eager ? "eager" : "lazy", width: 1200, height: 675,
+    alt: project.image_alt || "", src: project.image,
+  });
+  const isDemo = Boolean(project.live_url) && !project.report;
+  const primary = project.live_url || project.report_url;
+  const shot = el("a", { className: isDemo ? "shot demo" : "shot", href: primary }, img);
+  const primaryLabel = project.live_url ? project.live_label || "Open demo" : "Report";
+  shot.setAttribute("aria-label", `${primaryLabel}: ${project.title}`);
 
   const links = el("div", { className: "links" });
-  if (project.live_url) links.append(link(project.live_label || "Open demo", project.live_url, project));
-  if (project.report_url) links.append(link("Read the report", project.report_url, project));
-  if (project.github_url) links.append(link("View code", project.github_url, project));
-  if (links.children.length) body.append(links);
-  return el("article", {}, picture(project, eager), body);
+  if (project.live_url) links.append(link(primaryLabel, project.live_url, project));
+  if (project.report_url) links.append(link("Report", project.report_url, project));
+  if (project.github_url) links.append(link("Code", project.github_url, project));
+
+  const details = el("details", {},
+    el("summary", { textContent: "Details" }),
+    el("ul", {}, ...project.highlights.map((text) => el("li", { textContent: text }))),
+    el("p", { textContent: `Built with ${project.stack.join(", ")}.` }));
+  if (project.credit) details.append(el("p", { textContent: project.credit }));
+  details.firstChild.setAttribute("aria-label", `Details: ${project.title}`);
+
+  return el("article", {}, shot,
+    el("h3", { textContent: project.title }),
+    el("p", { className: "date", textContent: project.date }),
+    el("p", { className: "tagline", textContent: project.tagline }),
+    links, details);
 }
 
-const LIVE = "Live demos";
-
-function show(projects, filter) {
-  const visible = projects.filter((p) => filter === "All" || (filter === LIVE ? isDemo(p) : p.category === filter));
-  grid.replaceChildren(...visible.map((p) => card(p)));
-  for (const button of filters.children) {
-    button.setAttribute("aria-pressed", String(button.textContent === filter));
-  }
-  status.textContent = `Showing ${visible.length} of ${projects.length} projects`;
-}
+const slug = (category) => category.toLowerCase().split(" ")[0];
 
 async function start() {
   try {
     const response = await fetch("projects.json");
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const projects = await response.json();
-    featured.append(...projects.filter((p) => p.featured).map((p, i) => card(p, i === 0)));
+    featured.append(...projects.filter((p) => p.featured).map((p, i) => card(p, i < 2)));
     const rest = projects.filter((p) => !p.featured);
-    for (const filter of ["All", LIVE, ...new Set(rest.map((p) => p.category))]) {
-      filters.append(el("button", {
-        type: "button",
-        textContent: filter,
-        onclick: () => show(rest, filter),
-      }));
+    for (const category of new Set(rest.map((p) => p.category))) {
+      const heading = el("h2", { textContent: category, id: `${slug(category)}-title` });
+      const section = el("section", { className: "wrap", id: slug(category) }, heading,
+        el("div", { className: "grid" }, ...rest.filter((p) => p.category === category).map((p) => card(p))));
+      section.setAttribute("aria-labelledby", heading.id);
+      groups.append(section);
     }
-    show(rest, "All");
+    // The sections arrive after load, so honour links such as /#ai here.
+    if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   } catch (error) {
     console.error(error);
-    grid.append(el("p", {}, "The project list didn't load. You can see the projects on ",
+    groups.append(el("p", { className: "wrap" }, "The project list didn't load. You can see the projects on ",
       el("a", { href: "https://github.com/Hritvik16", textContent: "GitHub" }), "."));
   }
 }
