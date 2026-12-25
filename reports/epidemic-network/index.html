@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Epidemic on a network project report</title>
+<meta name="description" content="A team project that simulates an epidemic between connected towns and splits the network between processes: how it works and what was not measured.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;750&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--ink:light-dark(#191919,#efefef);--mut:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#dcdcdc,#3a3a3a);--sea:light-dark(#173a7a,#12295a);--track:light-dark(#f0f0f0,#262626);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--rest:light-dark(#b5b5b5,#686868)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.band>*{max-width:1120px;margin-inline:auto}
+header{background:var(--sea);color:#fff}header .mut{color:#cfdcf5}h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;font-weight:750;margin:0 auto 14px;text-wrap:balance}
+h2{font-size:clamp(23px,2.6vw,30px);line-height:1.15;font-weight:750;margin:0 auto 10px;text-wrap:balance}h3{font-size:17px;margin:26px 0 6px}p{max-width:70ch;margin:0 0 14px}.band>p{margin-inline:auto;max-width:1120px}.band>p>span{display:block;max-width:70ch}
+.mut{color:var(--mut)}.small{font-size:14px}section+section{border-top:1px solid var(--line)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:center}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,48px)}
+@media(max-width:820px){.split,.two{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0}img{max-width:100%;height:auto;display:block;border-radius:4px}figcaption{font-size:14px;margin-top:8px;color:var(--mut)}header figcaption{color:#cfdcf5}
+.row{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr);gap:4px 14px;align-items:center;padding:7px 0}.lab{font-size:15px;line-height:1.3}.plot{position:relative}
+.bar{display:flex;align-items:center;gap:8px;margin:2px 0;font-size:14px;font-variant-numeric:tabular-nums}.fill{height:18px;border-radius:0 4px 4px 0;flex:none}.stack{display:flex;gap:2px;height:22px}.stack i{display:block}
+.ref{position:absolute;top:-5px;bottom:-5px;border-left:1.5px dashed var(--mut)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:8px auto 12px}.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mut);font-weight:600}
+details{margin-top:14px}summary{cursor:pointer;min-height:32px;font-size:15px}ul{padding-left:20px;max-width:75ch}li{margin:7px 0}code{overflow-wrap:anywhere;font-size:.9em}
+h4{font-size:17px;margin:22px 0 6px}h3{font-size:clamp(19px,2vw,22px);line-height:1.2;margin:0 auto 8px;text-wrap:balance}
+.sub{margin-top:clamp(36px,4vw,52px)!important}.sub>p>span{display:block;max-width:70ch}
+nav{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px}nav a{color:inherit;padding:6px 0}a{color:light-dark(#1b62b8,#7db6f5)}header a{color:#fff}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px 28px}.facts b{display:block;font-size:26px;line-height:1.15;font-weight:750;font-variant-numeric:tabular-nums}.facts span{font-size:14px;color:var(--mut)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.5vw,28px)}@media(max-width:820px){.three{grid-template-columns:minmax(0,1fr)}}section{scroll-margin-top:8px}</style></head><body>
+<header class="band"><div class="split"><div><h1>Epidemic on a network: one outbreak, many towns, several processes</h1>
+<p>This team project simulates a disease moving between connected towns. To share the work, it cuts the network into groups of towns and gives each group to its own process.</p>
+<p>The simulation, the network splitter and a viewer are all in the repository. Timing results are not, so this report cannot say how much faster the parallel version was.</p>
+<p class="mut small">Built with teammates for CS 631, March 2025. <a href="https://github.com/Hritvik16/CS631-GroupProject">Code on GitHub</a> &nbsp; <a href="https://hritvik16.github.io/CS631-GroupProject/">Try the browser demo</a></p></div>
+<figure><img src="img/network.jpg" width="1200" height="675" alt="Map of dots joined by thin lines. Dots at the lower right are orange, fading to grey-blue at the upper left"><figcaption>The browser demo, a small JavaScript version. Each dot is a town. Look at the orange fading from right to left as the outbreak spreads along the lines.</figcaption></figure></div></header>
+<main>
+<section class="band"><nav aria-label="Contents"><a href="#parts">The parts</a><a href="#model">The model</a><a href="#parallel">Running in parallel</a><a href="#split">Splitting the network</a><a href="#demo">Demo and original</a><a href="#end">Limits and sources</a></nav></section>
+
+<section class="band" id="parts"><h2>Four pieces work side by side, but not all are joined up</h2>
+<div class="scroll"><table><thead><tr><th>Piece</th><th>What it does</th><th>Built with</th></tr></thead><tbody>
+<tr><td><b>Simulator</b></td><td>Creates a network of towns and runs the epidemic, either in one process or in several</td><td>Python, NumPy, SciPy</td></tr>
+<tr><td><b>Python splitter</b></td><td>Cuts the network into groups for the parallel simulator</td><td>SciPy</td></tr>
+<tr><td><b>C++ splitter</b></td><td>Does the same job as a separate program, using several threads. The simulator does not call it</td><td>C++, OpenMP, Eigen</td></tr>
+<tr><td><b>Viewer</b></td><td>Shows a pie chart per town and a heat map over time, with a slider to move through the outbreak</td><td>Matplotlib</td></tr>
+</tbody></table></div>
+<p style="margin-top:14px"><span>The viewer reads the same layout the simulator saves: susceptible, infected, recovered and total, for each town and step. Live viewing during a run was still on the to-do list.</span></p></section>
+
+<section class="band" id="model"><h2>People move between three states, and infection arrives from next door</h2>
+<div class="three"><div><h3>Susceptible to infected</h3><p>Depends on the spread rate, the number of susceptible people, and the infected share of each neighbouring town.</p></div>
+<div><h3>Infected to recovered</h3><p>A fixed share of infected people recovers at every step.</p></div>
+<div><h3>Recovered to susceptible</h3><p>A fixed share of recovered people loses immunity, so the disease can return.</p></div></div>
+<p style="margin-top:20px"><span>The map scatters towns at random, then adds hubs with tight rings of suburbs around them. Each town is linked to its nearest surroundings by a triangle mesh, and closer towns get stronger links.</span></p>
+<p><span><b>One simplification matters.</b> Infection comes only from neighbouring towns. A town's own infected people don't infect the people they live with. An outbreak in a town with no links would simply fade, which is not how a real disease behaves.</span></p></section>
+
+<section class="band" id="parallel"><h2>Processes share news every ten steps instead of every step</h2>
+<p><span>A town near the edge of a group has neighbours that live in another process. Checking their numbers at every step would mean waiting at every step, so the parallel version checks in less often.</span></p>
+<ol><li>Each process updates its own group of towns.</li><li>Every tenth step, all processes stop and wait for each other. Each publishes the numbers for its border towns.</li><li>In between, a process reuses the last numbers it saw. They can be up to nine steps old.</li></ol>
+<div class="two" style="margin-top:18px"><div><h3>What this gains</h3><p>Far fewer pauses. The simulator records how long each process spends computing, waiting and loading, so the trade can be measured.</p></div>
+<div><h3>What this costs</h3><p>Towns on a group's edge react to slightly old news, so the result can differ from the one-process version. An example script prints both for comparison, but no recorded comparison is in the repository.</p></div></div></section>
+
+<section class="band" id="split"><h2>A good split cuts few roads, but it can leave uneven groups</h2>
+<p><span>Both splitters use spectral partitioning. It turns the network into a matrix and finds a pattern that varies as gently as possible along the links. Towns with positive values go to one group and negative values to the other. Repeating this gives four groups, then eight.</span></p>
+<p><span>The aim is to separate weakly linked areas, so processes have little to tell each other. The C++ version always cuts the largest groups first, several at once. The Python version cancels a cut that would leave a group in disconnected pieces.</span></p>
+<div class="sub"><h3>In the saved sample, one group holds 60% of the towns</h3><p><span>Towns in each group, from the C++ program's sample output for 1,000 towns. The dashed line marks an even split of 250.</span></p>
+<div id="parts4"></div>
+<p style="margin-top:14px"><span>This matters because processes wait for each other. If work grows with the number of towns, the group of 601 sets the pace. Four processes could then be at most about 1.7 times faster than one, not four times.</span></p>
+<p class="small mut"><span>The 1.7 is an estimate made for this report (1,000 / 601), not a measured speed. This sample was not produced by the parallel simulator's own splitter, which may divide a network differently.</span></p></div></section>
+
+<section class="band" id="demo"><h2>The browser demo shows the model, not the parallel computing</h2>
+<div class="scroll"><table><thead><tr><th></th><th>Original project</th><th>Browser demo</th></tr></thead><tbody>
+<tr><td><b>Purpose</b></td><td>Share a large simulation between processes</td><td>Let anyone start an outbreak and watch it</td></tr>
+<tr><td><b>Network</b></td><td>Any size. The largest example in the code is set to 13,200 towns, for 15 steps</td><td>305 towns, on a new random map each time</td></tr>
+<tr><td><b>Equations</b></td><td>Infection from neighbours, recovery, fading immunity</td><td>The same three</td></tr>
+<tr><td><b>Work sharing</b></td><td>Several processes, each with its own group of towns</td><td>None. Everything runs in one browser tab</td></tr>
+<tr><td><b>Controls</b></td><td>Command-line settings</td><td>Click a town to infect it; sliders for spread, recovery and immunity loss</td></tr>
+<tr><td><b>Made</b></td><td>March 2025, by the team</td><td>December 2026, added later</td></tr>
+</tbody></table></div>
+<p style="margin-top:14px"><span>The demo's rates were chosen to make outbreaks easy to follow. Neither version was fitted to a real disease, so neither should be read as a forecast.</span></p></section>
+
+<section class="band" id="end"><h2>Limits, credits and sources</h2>
+<div class="two"><div><h3>What the files can't show</h3><ul><li>No speed results are saved, for the simulator or either splitter.</li><li>No saved run confirms the size the parallel version reached. The 13,200-town example is a setting, not a result.</li><li>There are no automated tests in the repository.</li></ul></div>
+<div><h3>Credits</h3><p>This was a team project. The public files don't name the teammates or say who wrote which part. The viewer also has <a href="https://github.com/Hritvik16/SIRN-Visualizer">its own repository</a> on Hritvik's account.</p><p><a href="https://github.com/Hritvik16/CS631-GroupProject">Source code</a> &nbsp; <a href="https://hritvik16.github.io/CS631-GroupProject/">Browser demo</a></p></div></div>
+<p class="small mut" style="margin-top:18px"><span><b>How AI was used:</b> AI tools helped build the browser demo and write this report.</span></p><details><summary>Where each number comes from</summary><ul class="small">
+<li>Equations: <code>Network model/cs631_group/src/serial.py</code> and <code>parallel.py</code></li>
+<li>Ten-step sharing and waiting: <code>parallel.py</code> (<code>sync_freq=10</code>)</li>
+<li>Map of towns and links: <code>network.py</code>. Python splitter: <code>partition.py</code></li>
+<li>13,200 towns: the example in <code>simulate.py</code>, 10,000 towns plus 200 hubs with 15 suburbs each</li>
+<li>Group sizes 601, 200, 137 and 62: counted from <code>sample_partitions.txt</code></li>
+<li>C++ splitter: <code>src/spectral_operations.cpp</code> and <code>src/laplacian_eigen.cpp</code></li>
+<li>305 towns in the demo: <code>docs/index.html</code>, 170 towns plus 9 hubs with 14 suburbs each</li>
+<li>Dates: git history</li></ul></details></section>
+</main>
+<script>{
+document.getElementById('parts4').innerHTML=[601,200,137,62].map((v,i)=>`<div class="row"><div class="lab">Group ${i+1}</div><div class="plot"><div class="bar" title="Group ${i+1}: ${v} towns"><span class="fill" style="width:calc((100% - 48px)*${v/620});background:var(--s1)"></span>${v}</div><span class="ref" style="left:calc((100% - 48px)*${250/620})"></span></div></div>`).join('');
+}</script>
+</body></html>

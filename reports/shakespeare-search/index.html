@@ -1,0 +1,79 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shakespeare Search project report</title>
+<meta name="description" content="How a small search engine for 748 Shakespeare scenes works, and why it fails on its most famous line.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;750&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--ink:light-dark(#191919,#efefef);--mut:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#dcdcdc,#3a3a3a);--sea:light-dark(#173a7a,#12295a);--track:light-dark(#f0f0f0,#262626);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--rest:light-dark(#b5b5b5,#686868)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.band>*{max-width:1120px;margin-inline:auto}
+header{background:var(--sea);color:#fff}header .mut{color:#cfdcf5}h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;font-weight:750;margin:0 auto 14px;text-wrap:balance}
+h2{font-size:clamp(23px,2.6vw,30px);line-height:1.15;font-weight:750;margin:0 auto 10px;text-wrap:balance}h3{font-size:17px;margin:26px 0 6px}p{max-width:70ch;margin:0 0 14px}.band>p{margin-inline:auto;max-width:1120px}.band>p>span{display:block;max-width:70ch}
+.mut{color:var(--mut)}.small{font-size:14px}section+section{border-top:1px solid var(--line)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:center}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,48px)}
+@media(max-width:820px){.split,.two{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0}img{max-width:100%;height:auto;display:block;border-radius:4px}figcaption{font-size:14px;margin-top:8px;color:var(--mut)}header figcaption{color:#cfdcf5}
+.row{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr);gap:4px 14px;align-items:center;padding:7px 0}.lab{font-size:15px;line-height:1.3}.plot{position:relative}
+.bar{display:flex;align-items:center;gap:8px;margin:2px 0;font-size:14px;font-variant-numeric:tabular-nums}.fill{height:18px;border-radius:0 4px 4px 0;flex:none}.stack{display:flex;gap:2px;height:22px}.stack i{display:block}
+.ref{position:absolute;top:-5px;bottom:-5px;border-left:1.5px dashed var(--mut)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:8px auto 12px}.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mut);font-weight:600}
+details{margin-top:14px}summary{cursor:pointer;min-height:32px;font-size:15px}ul{padding-left:20px;max-width:75ch}li{margin:7px 0}code{overflow-wrap:anywhere;font-size:.9em}
+h4{font-size:17px;margin:22px 0 6px}h3{font-size:clamp(19px,2vw,22px);line-height:1.2;margin:0 auto 8px;text-wrap:balance}
+.sub{margin-top:clamp(36px,4vw,52px)!important}.sub>p>span{display:block;max-width:70ch}
+nav{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px}nav a{color:inherit;padding:6px 0}a{color:light-dark(#1b62b8,#7db6f5)}header a{color:#fff}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px 28px}.facts b{display:block;font-size:26px;line-height:1.15;font-weight:750;font-variant-numeric:tabular-nums}.facts span{font-size:14px;color:var(--mut)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.5vw,28px)}@media(max-width:820px){.three{grid-template-columns:minmax(0,1fr)}}section{scroll-margin-top:8px}.panel{background:var(--bg);color:var(--ink);padding:18px;border-radius:4px}ol{padding-left:20px;max-width:75ch}</style></head><body>
+<header class="band"><div class="split"><div><h1>Shakespeare Search: 748 scenes, two ways to rank them</h1>
+<p>A search engine for 37 plays, first written in Python for a university course in spring 2020. A browser version now runs the same two ranking methods side by side.</p>
+<p>It finds Hamlet's ghost straight away. It does badly on "to be or not to be", and the reason is worth knowing.</p>
+<p class="mut small"><a href="https://hritvik16.github.io/demos/shakespeare-search/">Open the demo</a> &nbsp; <a href="https://github.com/Hritvik16/Hritvik16.github.io/tree/main/demos/shakespeare-search">Browser code on GitHub</a></p></div>
+<figure><img src="img/demo.webp" width="1200" height="675" alt="Search page for ghost spirit, with Hamlet act 1 scene 5 first in both result columns"><figcaption>A search for "ghost spirit". Look at the two columns: each is a different ranking method, and both put the same Hamlet scene first.</figcaption></figure></div></header>
+<main>
+<section class="band"><nav aria-label="Contents"><a href="#built">What was built</a><a href="#how">How it works</a><a href="#results">Results</a><a href="#lessons">What went wrong</a><a href="#end">Limits and sources</a></nav>
+<div class="facts" style="margin-top:22px"><div><b>748</b><span>scenes, from 37 plays</span></div><div><b>897,268</b><span>words indexed</span></div><div><b>15,635</b><span>different words</span></div><div><b>2</b><span>ranking methods</span></div></div></section>
+
+<section class="band" id="built"><h2>Five course parts cover a search engine from raw text to scoring</h2>
+<p><span>Only the middle of this list is the Shakespeare engine. The other parts used different data, which the course supplied.</span></p>
+<div class="scroll"><table><thead><tr><th>Part</th><th>What it does</th><th>Data</th><th>In the demo?</th></tr></thead><tbody>
+<tr><td><b>Text cleaning</b></td><td>Splits text into words, drops very common ones, and trims endings so related words match</td><td>Sample texts</td><td>No</td></tr>
+<tr><td><b>PageRank</b></td><td>Scores web pages by the links pointing at them</td><td>A set of linked wiki pages</td><td>No</td></tr>
+<tr><td><b>Index</b></td><td>Records where every word appears, and finds exact phrases</td><td>Shakespeare</td><td>Word search only</td></tr>
+<tr><td><b>Ranking</b></td><td>Orders matching scenes with two scoring methods</td><td>Shakespeare</td><td>Yes</td></tr>
+<tr><td><b>Evaluation</b></td><td>Measures how good a ranking is against human judgements</td><td>News articles, 249 queries</td><td>No</td></tr>
+</tbody></table></div>
+<p class="small mut" style="margin-top:14px"><span>The coursework code is private because the course may reuse its assignments. The browser code is public.</span></p></section>
+
+<section class="band" id="how"><h2>An index turns "read every play" into "look up a word"</h2>
+<p><span>The engine reads all 748 scenes once and builds an inverted index: for each word, a list of the scenes that contain it and how often. A search then touches only those lists. "Ghost spirit" matches 184 scenes, so the other 564 are never scored.</span></p>
+<div class="two" style="margin-top:26px"><div><h3>BM25 rewards rare words</h3><p>A word counts for more when few scenes contain it. "Ghost" is in 39 scenes and "spirit" in 165, so "ghost" matters more.</p><p>Repeating a word helps, but less each time. Long scenes are marked down, since they contain more of everything.</p></div>
+<div><h3>Query likelihood asks which scene would say this</h3><p>It treats each scene as a source of words and asks how likely that source is to produce the query.</p><p>A missing word would make the chance zero. So each scene borrows a little from the word frequencies of all the plays together.</p></div></div>
+<div class="sub"><h3>The browser version repeats the original's arithmetic</h3><p><span>The page downloads the scenes, builds the index on your machine and ranks them there. No server is involved. For this report, its formulas were applied again to the public data. All 5,270 scores across the six original test queries matched the 2020 output files, apart from rounding in the last digits.</span></p></div></section>
+
+<section class="band" id="results"><h2>The two methods mostly agree, until the query is all common words</h2>
+<p><span>Bars show how many scenes appear in both top tens. On three queries built from distinctive words, the lists are nearly the same.</span></p>
+<div class="row"><div class="lab">ghost spirit</div><div class="plot"><div class="bar" title="ghost spirit"><span class="fill" style="width:calc((100% - 72px)*0.9000);background:var(--s1)"></span>9 of 10</div></div></div><div class="row"><div class="lab">hope dream sleep</div><div class="plot"><div class="bar" title="hope dream sleep"><span class="fill" style="width:calc((100% - 72px)*0.9000);background:var(--s1)"></span>9 of 10</div></div></div><div class="row"><div class="lab">fool jester player</div><div class="plot"><div class="bar" title="fool jester player"><span class="fill" style="width:calc((100% - 72px)*0.8000);background:var(--s1)"></span>8 of 10</div></div></div><div class="row"><div class="lab">to be or not to be</div><div class="plot"><div class="bar" title="to be or not to be"><span class="fill" style="width:calc((100% - 72px)*0.0000);background:var(--s1)"></span>0 of 10</div></div></div>
+<div class="sub"><h3>"To be or not to be" ranks the right scene 688th out of 744</h3>
+<p><span>The line is in Hamlet, act 3, scene 1. BM25 puts that scene 688th. Query likelihood does better, at 77th, which is still far off the first page.</span></p>
+<ul><li><b>The words are everywhere.</b> "To" is in 738 of 748 scenes, "not" in 707, "be" in 700 and "or" in 564.</li>
+<li><b>Order is ignored.</b> Both methods see a bag of words, so the famous phrase looks like any other scene with those four words.</li>
+<li><b>BM25's rarity weight turns negative.</b> In this form of the formula, a word found in more than half the scenes subtracts from the score. Every match on this query is a penalty.</li></ul>
+<p><span>The 2020 report predicted that this query would do badly, because its words are so frequent. An exact-phrase search, which the original index part had, would find the line at once. Only one scene contains it.</span></p></div>
+<div class="sub"><h3>The evaluation part scored other systems' rankings, not this engine's</h3>
+<p><span>The course supplied ranked results from Galago, an open-source search toolkit, for 249 queries over news articles. The project's code computed seven standard measures from them. This chart shows one: of the first 10 results, the share that people judged relevant.</span></p>
+<div class="row"><div class="lab">Sequential dependence</div><div class="plot"><div class="bar" title="Sequential dependence"><span class="fill" style="width:calc((100% - 72px)*0.7233);background:var(--s1)"></span>0.43</div></div></div><div class="row"><div class="lab">Query likelihood</div><div class="plot"><div class="bar" title="Query likelihood"><span class="fill" style="width:calc((100% - 72px)*0.7117);background:var(--s1)"></span>0.43</div></div></div><div class="row"><div class="lab">BM25</div><div class="plot"><div class="bar" title="BM25"><span class="fill" style="width:calc((100% - 72px)*0.2317);background:var(--s1)"></span>0.14</div></div></div>
+<p class="small mut"><span>Higher is better. "Sequential dependence" also rewards words that appear near each other. These numbers say nothing about the Shakespeare engine, and the BM25 run here is not this project's BM25. Recomputed separately for this report, with the same results.</span></p></div></section>
+
+<section class="band" id="lessons"><h2>Three small problems taught the most</h2>
+<div class="three"><div><h3>The wrong data structure cost over an hour</h3><p>The first PageRank version took about an hour and a half. Storing the pages in a set, which finds an item without scanning a list, brought that to about a minute. Both times are the author's estimates.</p></div>
+<div><h3>Trimming words can break them</h3><p>The word-trimming rules removed "ed" too eagerly, so "wikipedia" became "wikipia". The original report names this as the rule to fix.</p></div>
+<div><h3>Long phrases needed a chain</h3><p>Finding two neighbouring words is simple. Longer phrases were handled by matching the first pair, then checking each next word against what was left.</p></div></div></section>
+
+<section class="band" id="end"><h2>What it can't do, and what this report can't tell you</h2>
+<ul><li><b>Search quality on Shakespeare was never measured properly.</b> Only a dozen results were judged by hand.</li>
+<li>The demo has no phrase search, spelling help or matching of related forms. "Dream" won't find "dreams".</li>
+<li>A word typed twice counts more than BM25 intends. The browser version keeps this so that its scores match the original.</li>
+<li>Speed was not benchmarked.</li></ul>
+<p class="small mut" style="margin-top:18px"><span><b>How AI was used:</b> AI tools helped build the browser version and write this report.</span></p><details><summary>Where each number comes from</summary><ul class="small"><li>Scenes, plays, words and matches: counted from <code>scenes.json</code> in the public demo</li><li>Methods: <code>search.js</code> in the public demo, checked against the original Python</li><li>Overlap and Hamlet's ranks: the original ranked output files from April 2020</li><li>Evaluation: the original output file, February to April 2020 coursework, recomputed from the supplied rankings and judgements</li><li>PageRank times and trimming error: the original written reports</li></ul></details></section>
+</main>
+</body></html>

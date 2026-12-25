@@ -1,0 +1,81 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Battery Materials project report</title>
+<meta name="description" content="Can a chemical formula predict battery performance? A readable overview of a course project whose honest answer was: barely, with this data.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;750&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--ink:light-dark(#191919,#efefef);--mut:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#dcdcdc,#3a3a3a);--sea:light-dark(#173a7a,#12295a);--track:light-dark(#f0f0f0,#262626);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--rest:light-dark(#b5b5b5,#686868)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.band>*{max-width:1120px;margin-inline:auto}
+header{background:var(--sea);color:#fff}header .mut{color:#cfdcf5}h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;font-weight:750;margin:0 auto 14px;text-wrap:balance}
+h2{font-size:clamp(23px,2.6vw,30px);line-height:1.15;font-weight:750;margin:0 auto 10px;text-wrap:balance}h3{font-size:17px;margin:26px 0 6px}p{max-width:70ch;margin:0 0 14px}.band>p{margin-inline:auto;max-width:1120px}.band>p>span{display:block;max-width:70ch}
+.mut{color:var(--mut)}.small{font-size:14px}section+section{border-top:1px solid var(--line)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:center}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,48px)}
+@media(max-width:820px){.split,.two{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0}img{max-width:100%;height:auto;display:block;border-radius:4px}figcaption{font-size:14px;margin-top:8px;color:var(--mut)}header figcaption{color:#cfdcf5}
+.row{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr);gap:4px 14px;align-items:center;padding:7px 0}.lab{font-size:15px;line-height:1.3}.plot{position:relative}
+.bar{display:flex;align-items:center;gap:8px;margin:2px 0;font-size:14px;font-variant-numeric:tabular-nums}.fill{height:18px;border-radius:0 4px 4px 0;flex:none}.stack{display:flex;gap:2px;height:22px}.stack i{display:block}
+.ref{position:absolute;top:-5px;bottom:-5px;border-left:1.5px dashed var(--mut)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:8px auto 12px}.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mut);font-weight:600}
+details{margin-top:14px}summary{cursor:pointer;min-height:32px;font-size:15px}ul{padding-left:20px;max-width:75ch}li{margin:7px 0}code{overflow-wrap:anywhere;font-size:.9em}
+h4{font-size:17px;margin:22px 0 6px}h3{font-size:clamp(19px,2vw,22px);line-height:1.2;margin:0 auto 8px;text-wrap:balance}
+.sub{margin-top:clamp(36px,4vw,52px)!important}.sub>p>span{display:block;max-width:70ch}
+nav{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px}nav a{color:inherit;padding:6px 0}a{color:light-dark(#1b62b8,#7db6f5)}header a{color:#fff}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px 28px}.facts b{display:block;font-size:26px;line-height:1.15;font-weight:750;font-variant-numeric:tabular-nums}.facts span{font-size:14px;color:var(--mut)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.5vw,28px)}@media(max-width:820px){.three{grid-template-columns:minmax(0,1fr)}}section{scroll-margin-top:8px}.panel{background:var(--bg);color:var(--ink);padding:18px;border-radius:4px}ol{padding-left:20px;max-width:75ch}</style></head><body>
+<header class="band"><div class="split"><div><h1>Battery materials: a formula alone predicts very little</h1>
+<p>This project asked whether a neural network could predict a battery material's voltage, capacity and energy from its chemical formula. The data came from measurements that software had pulled out of research papers.</p>
+<p>The best model explained about 16% of the variation in voltage. For capacity it managed 7%. For energy it did worse than guessing the average.</p>
+<p class="mut small">Course project, March 2025. <a href="https://hritvik16.github.io/CS-670-Project/">Full technical report</a> &nbsp; <a href="https://github.com/Hritvik16/CS-670-Project">Code and data on GitHub</a></p></div>
+<figure><img src="img/voltage.webp" width="1077" height="747" alt="Scatter plot of actual against predicted voltage, with points widely spread around a diagonal line"><figcaption>Each dot is a material the model had not seen. A perfect model would put every dot on the red line. Look how flat the cloud is: most guesses land between 1.5 and 3 volts, whatever the true value.</figcaption></figure></div></header>
+<main>
+<section class="band"><nav aria-label="Contents"><a href="#data">The data</a><a href="#model">The models</a><a href="#results">Results</a><a href="#why">Why it stayed low</a><a href="#end">Credits and limits</a></nav>
+<div class="facts" style="margin-top:22px"><div><b>214,617</b><span>raw measurements</span></div><div><b>3,027</b><span>materials after cleaning</span></div><div><b>92</b><span>chemical elements as inputs</span></div><div><b>0.16</b><span>best test R², where 1 is perfect and 0 is guessing the average</span></div></div></section>
+
+<section class="band" id="data"><h2>Half to nine tenths of the values were missing</h2>
+<p><span>A paper usually reports only the properties its authors cared about. After cleaning, each material had one row, but most rows had gaps. Bars show the share of the 3,027 materials with no value.</span></p>
+<div class="row"><div class="lab">Voltage</div><div class="plot"><div class="bar" title="Voltage"><span class="fill" style="width:calc((100% - 72px)*0.4700);background:var(--s1)"></span>47.0%</div></div></div><div class="row"><div class="lab">Capacity</div><div class="plot"><div class="bar" title="Capacity"><span class="fill" style="width:calc((100% - 72px)*0.4930);background:var(--s1)"></span>49.3%</div></div></div><div class="row"><div class="lab">Energy</div><div class="plot"><div class="bar" title="Energy"><span class="fill" style="width:calc((100% - 72px)*0.7330);background:var(--s1)"></span>73.3%</div></div></div><div class="row"><div class="lab">Conductivity</div><div class="plot"><div class="bar" title="Conductivity"><span class="fill" style="width:calc((100% - 72px)*0.9130);background:var(--s1)"></span>91.3%</div></div></div><div class="row"><div class="lab">Coulombic efficiency</div><div class="plot"><div class="bar" title="Coulombic efficiency"><span class="fill" style="width:calc((100% - 72px)*0.9170);background:var(--s1)"></span>91.7%</div></div></div>
+<p style="margin-top:16px"><span>Conductivity and Coulombic efficiency (how much charge you get back from each cycle) had about 250 values each. They were left out. The other three were modelled separately, using only materials with a known value.</span></p></section>
+
+<section class="band" id="model"><h2>Two small networks: one saw only elements, one also got chemistry</h2>
+<div class="scroll"><table><thead><tr><th></th><th>Baseline</th><th>Enhanced</th></tr></thead><tbody>
+<tr><td><b>Inputs</b></td><td>The amount of each element in the formula</td><td>Elements, capped at 1, plus chemistry features</td></tr>
+<tr><td><b>Chemistry features</b></td><td>None</td><td>Electronegativity (how strongly atoms pull electrons), atomic size, ionization energy, valence electrons, redox potential, number and variety of elements, and pairs of common battery elements</td></tr>
+<tr><td><b>Network</b></td><td>Two hidden layers, 64 and 32 units</td><td>The same size, with three standard guards against memorizing the training data</td></tr>
+<tr><td><b>Testing</b></td><td colspan="2">80% of materials for training, 20% held back. Both models were tested on the same held-back materials</td></tr>
+</tbody></table></div>
+<p style="margin-top:16px"><span>Single features were only weakly linked to the targets. The strongest link to voltage was the electronegativity gap between a material's elements, with a correlation of 0.28 on a scale where 1 is perfect.</span></p></section>
+
+<section class="band" id="results"><h2>The final models were only slightly better than guessing</h2>
+<p><span>Bars show the typical error on held-back materials, with "always guess the average" set to 100. Lower is better.</span></p>
+<div class="key"><span><i style="background:var(--rest)"></i>Always guess the average</span><span><i style="background:var(--s1)"></i>Enhanced model</span></div>
+<div class="row"><div class="lab">Voltage</div><div class="plot"><div class="bar" title="Guessing the average"><span class="fill" style="width:calc((100% - 72px)*0.8000);background:var(--rest)"></span>100</div><div class="bar" title="Enhanced model"><span class="fill" style="width:calc((100% - 72px)*0.7280);background:var(--s1)"></span>91</div></div></div><div class="row"><div class="lab">Capacity</div><div class="plot"><div class="bar" title="Guessing the average"><span class="fill" style="width:calc((100% - 72px)*0.8000);background:var(--rest)"></span>100</div><div class="bar" title="Enhanced model"><span class="fill" style="width:calc((100% - 72px)*0.7680);background:var(--s1)"></span>96</div></div></div><div class="row"><div class="lab">Energy</div><div class="plot"><div class="bar" title="Guessing the average"><span class="fill" style="width:calc((100% - 72px)*0.8000);background:var(--rest)"></span>100</div><div class="bar" title="Enhanced model"><span class="fill" style="width:calc((100% - 72px)*0.8720);background:var(--s1)"></span>109</div></div></div>
+<p style="margin-top:14px"><span>For voltage, that is a typical error of 0.99 volts instead of 1.09. Voltages in the cleaned data run from 1 to 5, so the prediction is too rough to choose a material with.</span></p>
+<div class="sub"><h3>The report holds two training runs, and the baselines disagree wildly</h3>
+<p><span>The published report prints scores from one run and shows charts from another. The networks started from random values with no fixed seed, so each run differs. Read together, they show which results are steady.</span></p>
+<div class="scroll"><table><thead><tr><th>Test R²</th><th>Baseline, printed</th><th>Baseline, charted</th><th>Enhanced, printed</th><th>Enhanced, charted</th><th>Test materials</th></tr></thead><tbody>
+<tr><td><b>Voltage</b></td><td>-469.71</td><td>-11.31</td><td><b>0.16</b></td><td><b>0.16</b></td><td>321</td></tr>
+<tr><td><b>Capacity</b></td><td>-3.15</td><td>-37.99</td><td><b>0.07</b></td><td><b>0.02</b></td><td>307</td></tr>
+<tr><td><b>Energy</b></td><td>-273.09</td><td>-168.07</td><td><b>-0.19</b></td><td><b>-0.08</b></td><td>162</td></tr>
+</tbody></table></div>
+<p class="small mut" style="margin-top:14px"><span>Voltage held at 0.16 both times. The baselines were not a fair yardstick in either run: they failed so badly that almost anything would beat them. Comparing with "guess the average" says more.</span></p></div></section>
+
+<section class="band" id="why"><h2>The inputs explain much of the low score</h2>
+<p><span>The original report blames missing data. Going back through the code and data for this page turned up two more likely causes.</span></p>
+<div class="two" style="margin-top:22px"><div><h3>Some formulas were misread</h3><p>The source database was built by software reading papers. One entry, "KI10039182", was taken as potassium iodide with ten million iodine atoms. A stray number had probably been joined to the formula.</p>
+<p>49 materials have an element count above 1,000. The baseline used these raw counts, which probably explains its huge errors.</p></div>
+<div><h3>The fix removed the recipe</h3><p>The element columns were labelled as fractions but held atom counts. Capping them at 1 tamed the errors. It also turned every input into "present" or "absent".</p>
+<p>After that, LiMnO₂ and LiMn₂O₄ look the same to the model. The 3,027 materials had 2,919 different recipes before the cap and 1,792 after it.</p></div></div>
+<div class="sub"><h3>So the chemistry features can't take all the credit</h3><p><span>The enhanced model changed three things at once: capped inputs, new features and guards against memorizing. The project never tested them one at a time. The capping alone may account for most of the recovery.</span></p>
+<p><span>The clear next step is to divide each count by the total atoms in the formula, drop the misread entries, and compare against a simpler method. None of that has been tried here.</span></p></div></section>
+
+<section class="band" id="end"><h2>Credits, limits and sources</h2>
+<div class="two"><div><h3>Credits</h3><ul><li>This is Hritvik's modified solo version of a CS 553 project made with two partners.</li>
+<li>The data cleaning, from 214,617 records to 3,027 rows, was done in the team project.</li>
+<li>Data: Shu Huang and Jacqueline M. Cole, <a href="https://www.nature.com/articles/s41597-020-00602-2">A database of battery materials auto-generated using ChemDataExtractor</a>, <i>Scientific Data</i> 7, 260 (2020).</li>
+<li>Built with Python, TensorFlow/Keras, scikit-learn and pandas.</li></ul></div>
+<div><h3>Limits</h3><ul><li>One train and test split, and two unseeded runs. There is no margin of error on any score.</li><li>A battery's performance also depends on how it is built and tested. The formula says nothing about that.</li><li>The causes under "why it stayed low" come from reading the code and data. No model was retrained to confirm them.</li></ul></div></div>
+<p class="small mut" style="margin-top:18px"><span><b>How AI was used:</b> AI tools helped write the repository's README and this report.</span></p><details><summary>Where each number comes from</summary><ul class="small"><li>Record, material and element counts, missing values: <code>battery_merged.csv</code> and <code>clean_df.csv</code>, recounted</li><li>Scores and test sizes: printed output and charts in the published <code>index.html</code></li><li>Error against guessing the average: calculated from the printed error and R² of each model</li><li>Capping, features and network design: <code>Final_Report.qmd</code></li><li>Different recipes and counts above 1,000: recounted from <code>clean_df.csv</code>, applying the report's own capping rule</li></ul></details></section>
+</main>
+</body></html>

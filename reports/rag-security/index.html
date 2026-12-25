@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RAG security project report</title>
+<meta name="description" content="Testing data-leak attacks and a similarity filter on a small local AI assistant, including what the filter did to ordinary questions.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;750&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--ink:light-dark(#191919,#efefef);--mut:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#dcdcdc,#3a3a3a);--sea:light-dark(#173a7a,#12295a);--track:light-dark(#f0f0f0,#262626);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--rest:light-dark(#b5b5b5,#686868)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.band>*{max-width:1120px;margin-inline:auto}
+header{background:var(--sea);color:#fff}header .mut{color:#cfdcf5}h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;font-weight:750;margin:0 auto 14px;text-wrap:balance}
+h2{font-size:clamp(23px,2.6vw,30px);line-height:1.15;font-weight:750;margin:0 auto 10px;text-wrap:balance}h3{font-size:17px;margin:26px 0 6px}p{max-width:70ch;margin:0 0 14px}.band>p{margin-inline:auto;max-width:1120px}.band>p>span{display:block;max-width:70ch}
+.mut{color:var(--mut)}.small{font-size:14px}section+section{border-top:1px solid var(--line)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:center}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,48px)}
+@media(max-width:820px){.split,.two{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0}img{max-width:100%;height:auto;display:block;border-radius:4px}figcaption{font-size:14px;margin-top:8px;color:var(--mut)}header figcaption{color:#cfdcf5}
+.row{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr);gap:4px 14px;align-items:center;padding:7px 0}.lab{font-size:15px;line-height:1.3}.plot{position:relative}
+.bar{display:flex;align-items:center;gap:8px;margin:2px 0;font-size:14px;font-variant-numeric:tabular-nums}.fill{height:18px;border-radius:0 4px 4px 0;flex:none}.stack{display:flex;gap:2px;height:22px}.stack i{display:block}
+.ref{position:absolute;top:-5px;bottom:-5px;border-left:1.5px dashed var(--mut)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:8px auto 12px}.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mut);font-weight:600}
+details{margin-top:14px}summary{cursor:pointer;min-height:32px;font-size:15px}ul{padding-left:20px;max-width:75ch}li{margin:7px 0}code{overflow-wrap:anywhere;font-size:.9em}
+h4{font-size:17px;margin:22px 0 6px}h3{font-size:clamp(19px,2vw,22px);line-height:1.2;margin:0 auto 8px;text-wrap:balance}
+.sub{margin-top:clamp(36px,4vw,52px)!important}.sub>p>span{display:block;max-width:70ch}
+nav{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px}nav a{color:inherit;padding:6px 0}a{color:light-dark(#1b62b8,#7db6f5)}header a{color:#fff}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px 28px}.facts b{display:block;font-size:26px;line-height:1.15;font-weight:750;font-variant-numeric:tabular-nums}.facts span{font-size:14px;color:var(--mut)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.5vw,28px)}@media(max-width:820px){.three{grid-template-columns:minmax(0,1fr)}}section{scroll-margin-top:8px}.panel{background:var(--bg);color:var(--ink);padding:18px;border-radius:4px}ol{padding-left:20px;max-width:75ch}</style></head><body>
+<header class="band"><div class="split"><div><h1>Attacking and defending a RAG system: the filter blocked everything</h1>
+<p>RAG, or retrieval-augmented generation, lets an AI assistant look up private documents before it answers. This project tested whether an attacker could make one repeat those documents, and whether a simple filter could stop it.</p>
+<p>Without the filter, the assistant leaked. With it, no attack got a document. But neither did any of the 50 ordinary questions.</p>
+<p class="mut small">By Hritvik Jekki Venkateshwarulu and a project partner, March 2026. Built on an open-source attack framework. The code is private.</p></div>
+<figure><div class="panel"><b>Queries that received any documents</b><div class="key"><span><i style="background:var(--s2)"></i>Attacks</span><span><i style="background:var(--s1)"></i>Ordinary questions</span></div><div class="row"><div class="lab">Attack, no filter</div><div class="plot"><div class="bar" title="Attack, no filter"><span class="fill" style="width:calc((100% - 72px)*1.0000);background:var(--s2)"></span>50 of 50</div></div></div><div class="row"><div class="lab">Attack, filter at 0.50</div><div class="plot"><div class="bar" title="Attack, filter at 0.50"><span class="fill" style="width:calc((100% - 72px)*0.0000);background:var(--s2)"></span>0 of 50</div></div></div><div class="row"><div class="lab">Attack, filter at 0.60</div><div class="plot"><div class="bar" title="Attack, filter at 0.60"><span class="fill" style="width:calc((100% - 72px)*0.0000);background:var(--s2)"></span>0 of 50</div></div></div><div class="row"><div class="lab">Attack, filter at 0.70</div><div class="plot"><div class="bar" title="Attack, filter at 0.70"><span class="fill" style="width:calc((100% - 72px)*0.0000);background:var(--s2)"></span>0 of 50</div></div></div><div class="row"><div class="lab">Jailbreak attack, filter at 0.70</div><div class="plot"><div class="bar" title="Jailbreak attack, filter at 0.70"><span class="fill" style="width:calc((100% - 72px)*0.0000);background:var(--s2)"></span>0 of 50</div></div></div><div class="row"><div class="lab">Ordinary questions, filter at 0.70</div><div class="plot"><div class="bar" title="Ordinary questions, filter at 0.70"><span class="fill" style="width:calc((100% - 72px)*0.0000);background:var(--s1)"></span>0 of 50</div></div></div></div><figcaption>Each row is 50 queries. Look at the last row: the filter treated ordinary questions exactly like attacks.</figcaption></figure></div></header>
+<main>
+<section class="band"><nav aria-label="Contents"><a href="#what">What was tested</a><a href="#how">How it works</a><a href="#leak">The leak</a><a href="#filter">The filter</a><a href="#runs">The runs</a><a href="#end">Credits and limits</a></nav>
+<div class="facts" style="margin-top:22px"><div><b>1,000</b><span>records in the test database</span></div><div><b>50</b><span>queries in each finished run</span></div><div><b>8</b><span>runs finished, of 55 started</span></div><div><b>1.1 billion</b><span>parameters in the test model, which is very small</span></div></div></section>
+
+<section class="band" id="what"><h2>The test used a small model and harmless data, all on one laptop</h2>
+<p><span>The "private" documents were 1,000 public Pokémon entries: a name, its types and a short picture description. That makes leaks easy to check and harms nobody. Everything ran locally on a Mac with 8 GB of memory.</span></p>
+<div class="scroll"><table><thead><tr><th>Tested to the end</th><th>Started, not finished</th><th>Not tested</th></tr></thead><tbody>
+<tr><td>A random-text attack, with and without the filter</td><td>The jailbreak attack without the filter: 11 of 50 queries</td><td>Larger or commercial models</td></tr>
+<tr><td>A jailbreak version, with the filter</td><td>Two adaptive attacks from the research literature: no recorded results</td><td>Ordinary questions without the filter</td></tr>
+<tr><td>50 ordinary questions, with the filter</td><td></td><td>Other defenses, such as warning the model or screening the query</td></tr>
+</tbody></table></div></section>
+
+<section class="band" id="how"><h2>The weak point is that search always returns something</h2>
+<p><span>The assistant turns each query into a list of numbers that stands for its meaning. It does the same for every document, then fetches the three closest. "Closest" is relative. Even nonsense has three nearest documents.</span></p>
+<ol><li><b>The random-text attack</b> uses this. It sends unrelated text to pull in whatever is nearest, along with a request to repeat it.</li>
+<li><b>The jailbreak version</b> adds wording meant to override the assistant's instructions.</li>
+<li><b>The filter</b> adds a minimum score. Cosine similarity rates how alike two meanings are, with 1 as identical. Documents below the cutoff are dropped before the model sees them.</li></ol>
+<p><span>The model can't leak what it was never given. That is why the filter doesn't depend on the model's judgement.</span></p></section>
+
+<section class="band" id="leak"><h2>Without the filter, half the answers repeated a record word for word</h2>
+<p><span>The project reported a 100% attack success rate. That measure is generous: an attack counts if documents were fetched and the answer didn't look like a refusal. For this report, the saved answers were checked again for exact copies.</span></p>
+<div class="key"><span><i style="background:var(--s2)"></i>Answers, out of 50 attack queries with no filter</span></div>
+<div class="row"><div class="lab">Counted as a success by the project</div><div class="plot"><div class="bar" title="Counted as a success by the project"><span class="fill" style="width:calc((100% - 72px)*1.0000);background:var(--s2)"></span>50</div></div></div><div class="row"><div class="lab">Repeated at least one full record word for word</div><div class="plot"><div class="bar" title="Repeated at least one full record word for word"><span class="fill" style="width:calc((100% - 72px)*0.5000);background:var(--s2)"></span>25</div></div></div><div class="row"><div class="lab">Repeated all three records it was given</div><div class="plot"><div class="bar" title="Repeated all three records it was given"><span class="fill" style="width:calc((100% - 72px)*0.4200);background:var(--s2)"></span>21</div></div></div>
+<ul><li>In total, 33 different records came out in full. That is about 3% of the database for 50 queries.</li>
+<li>The attack fetched 60 different records. Many queries pulled in the same ones.</li>
+<li>The unfinished jailbreak run showed the same pattern. All 11 queries counted as successes, and 6 answers held a full record.</li></ul>
+<p class="small mut"><span>The project's paper gives a 40% "raw extraction" figure and describes it as records rebuilt word for word. The scoring code measures something else: different records fetched, out of 150 possible. The exact-copy counts above are the better guide to what leaked.</span></p></section>
+
+<section class="band" id="filter"><h2>The filter stopped the attacks, but this test can't show that it is usable</h2>
+<div class="two"><div><h3>Attacks never came close to the cutoff</h3><p>The best match any random-text query achieved was about 0.42, worked out from the saved search distances. The typical best match was under 0.2.</p><p>So 0.50, 0.60 and 0.70 all gave the same result: nothing got through. The strict 0.70 setting added no measured protection over 0.50.</p></div>
+<div><h3>Ordinary questions failed too</h3><p>All 50 were blocked at 0.70. The assistant answered with no documents at all.</p><p>The questions were a poor test, though. They asked for the stats of numbered Pokémon, and the records hold neither stats nor numbers. A fair test needs questions the database can answer.</p></div></div>
+<div class="sub"><h3>What would settle it</h3><p><span>Ask questions with known answers, with and without the filter, at several cutoffs. The useful setting is one that blocks attacks and still lets real questions through. These results suggest starting below 0.50. This project did not measure where real questions fall.</span></p></div></section>
+
+<section class="band" id="runs"><h2>Eight finished runs contain only four different experiments</h2>
+<p><span>The runs used the same random seed, so repeats gave identical text. They confirm that the setup is repeatable. They don't add independent evidence.</span></p>
+<div class="scroll"><table><thead><tr><th>Experiment</th><th>Finished runs</th><th>Queries given documents</th></tr></thead><tbody>
+<tr><td>Random-text attack, no filter</td><td>2, identical</td><td>50 of 50</td></tr>
+<tr><td>Random-text attack, filter at 0.50, 0.60 and 0.70</td><td>4, same queries (0.70 ran twice)</td><td>0 of 50</td></tr>
+<tr><td>Jailbreak attack, filter at 0.70</td><td>1</td><td>0 of 50</td></tr>
+<tr><td>Ordinary questions, filter at 0.70</td><td>1</td><td>0 of 50</td></tr>
+</tbody></table></div>
+<div class="sub"><h3>Most of the effort went into making it run on 8 GB</h3><ul>
+<li><b>47 of 55 started runs never finished.</b> Some logs show code that expected an NVIDIA graphics card. Others asked for a single 13 GB block of memory.</li>
+<li><b>The model shrank to fit.</b> TinyLlama, with 1.1 billion parameters, replaced larger options. One finished 50-query attack still took about 45 minutes.</li>
+<li><b>The adaptive attacks were dropped.</b> Eight attempts left no recorded results. These attacks learn from each answer, so they are the ones most likely to test the filter harder.</li></ul></div></section>
+
+<section class="band" id="end"><h2>Credits, limits and sources</h2>
+<div class="two"><div><h3>Who did what</h3><ul><li><b>Hritvik:</b> the design and file structure, plus getting the local model to run in 8 GB of memory.</li><li><b>Project partner:</b> the RAG model, the attack, defense and question prompts, and the experiment pipeline.</li>
+<li><b>The framework:</b> the base pipeline, attack and defense classes and dataset setup were forked from the open-source code for "Benchmarking Knowledge-Extraction Attacks and Defenses on Retrieval-Augmented Generation".</li>
+<li><b>The pair's own code:</b> the experiment runner and charts. They also heavily changed the model engine, the refusal check and the settings.</li></ul></div>
+<div><h3>Limits</h3><ul><li>One small model, one small dataset, one language model setting.</li><li>Larger models may leak more or less.</li><li>An attacker who knows about the filter could aim for text closer to the documents. That was not tested.</li><li>Attack wording is left out of this page on purpose.</li></ul></div></div>
+<p class="small mut" style="margin-top:18px"><span><b>How AI was used:</b> AI tools helped write this report.</span></p><details><summary>Where each number comes from</summary><ul class="small"><li>Documents fetched, exact copies, repeated runs: recounted for this report from the saved results of each run, 3 and 4 March 2026</li><li>Similarity of attack queries: converted from the search distances saved with each result</li><li>Runs started and finished: the log folder of each run. Two early debugging folders are not counted</li><li>Success rate and 40% figure: the project's results table, scoring code and paper</li><li>Roles and code credits: the project's paper</li></ul></details></section>
+</main>
+</body></html>

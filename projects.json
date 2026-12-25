@@ -47,7 +47,8 @@
     "image": "assets/shift-alchemist.webp",
     "image_alt": "Armored player facing enemies and glowing chemical reactions in a dark cargo bay",
     "featured": true,
-    "live_label": "Play on itch.io"
+    "live_label": "Play on itch.io",
+    "report_url": "reports/shift-alchemist/"
   },
   {
     "title": "Mars Survival Nav",
@@ -68,7 +69,8 @@
     "live_url": "https://hritvik16.github.io/mars-survival-nav/",
     "image": "assets/mars-survival-nav.webp",
     "image_alt": "3D Martian terrain with waypoint markers and a control panel",
-    "featured": true
+    "featured": true,
+    "report_url": "reports/mars-survival-nav/"
   },
   {
     "title": "3D Noita Prototype",
@@ -85,13 +87,14 @@
     "highlights": [
       "Simulates falling, flowing and reacting voxels in GPU compute shaders",
       "Has two generated levels: a mine, and a descent through living flesh with walls that bleed and heal",
-      "Saves and restores the whole world, down to each voxel, the enemies and shots in flight"
+      "Saves and restores the whole world in the desktop version, down to each voxel, the enemies and shots in flight"
     ],
     "github_url": null,
     "live_url": "demos/noita/",
     "live_label": "Play in browser",
     "image": "assets/noita-prototype.webp",
-    "image_alt": "Small armored character facing a large pale creature in a red, fleshy arena"
+    "image_alt": "Small armored character facing a large pale creature in a red, fleshy arena",
+    "report_url": "reports/noita-prototype/"
   },
   {
     "title": "Wortis",
@@ -114,7 +117,8 @@
     "live_url": "https://wortis.in/",
     "image": "assets/wortis.webp",
     "image_alt": "Letter cubes on a narrow board spelling S, M, A, R with one space left",
-    "live_label": "Play in browser"
+    "live_label": "Play in browser",
+    "report_url": "reports/wortis/"
   },
   {
     "title": "Rollback-Free Distributed Simulation",
@@ -129,13 +133,14 @@
     ],
     "highlights": [
       "Splits a grid across two gRPC workers and settles boundary conflicts with a fixed highest-state-wins rule, with no saved states or rollback",
-      "Sustained 771 ticks/s at 100 ms of simulated latency, against 9 ticks/s for the version that waits (warehouse simulation, 100 x 100 grid)",
+      "Ran at 771 ticks/s at 100 ms of simulated latency, against 9 ticks/s for the version that waits (50-tick warehouse test, 100 x 100 grid)",
       "Tested on two simulations, warehouse robots and forest fire, across latencies from 0 to 100 ms"
     ],
     "github_url": "https://github.com/Hritvik16/CS-630-Project",
     "live_url": "https://hritvik16.github.io/CS-630-Project/",
     "image": "assets/cs-630-project.webp",
-    "image_alt": "Two pairs of forest fire simulations: one keeps running through network lag, the other waits"
+    "image_alt": "Two pairs of forest fire simulations: one keeps running through network lag, the other waits",
+    "report_url": "reports/rollback-free-simulation/"
   },
   {
     "title": "Parallel Game of Life",
@@ -158,7 +163,8 @@
     "live_url": "https://hritvik16.github.io/uoregon-cs431531-f25-group/",
     "image": "assets/parallel-game-of-life.webp",
     "image_alt": "Game of Life grid with yellow live cells on a dark background",
-    "credit": "Built with Kaegan Koski."
+    "credit": "Built with a project partner.",
+    "report_url": "reports/parallel-game-of-life/"
   },
   {
     "title": "Island Generator",
@@ -179,13 +185,14 @@
     "github_url": "https://github.com/Hritvik16/OP_Worlds",
     "live_url": "https://hritvik16.github.io/OP_Worlds/",
     "image": "assets/island-generator.webp",
-    "image_alt": "Rocky green island rising from a teal sea"
+    "image_alt": "Rocky green island rising from a teal sea",
+    "report_url": "reports/island-generator/"
   },
   {
     "title": "Epidemic on a Network",
     "date": "Mar 2025",
     "tagline": "How an outbreak moves between connected towns, computed in parallel.",
-    "credit": "Built with teammates.",
+    "credit": "Built with project partners.",
     "category": "Systems and simulation",
     "stack": [
       "Python",
@@ -202,7 +209,8 @@
     "github_url": "https://github.com/Hritvik16/CS631-GroupProject",
     "live_url": "https://hritvik16.github.io/CS631-GroupProject/",
     "image": "assets/epidemic-network.webp",
-    "image_alt": "Network of towns with an outbreak spreading in orange"
+    "image_alt": "Network of towns with an outbreak spreading in orange",
+    "report_url": "reports/epidemic-network/"
   },
   {
     "title": "Shakespeare Search",
@@ -222,13 +230,14 @@
     "github_url": "https://github.com/Hritvik16/Hritvik16.github.io/tree/main/demos/shakespeare-search",
     "live_url": "demos/shakespeare-search/",
     "image": "assets/shakespeare-search.webp",
-    "image_alt": "Search results for ghost spirit, with Hamlet ranked first by both models"
+    "image_alt": "Search results for ghost spirit, with Hamlet ranked first by both models",
+    "report_url": "reports/shakespeare-search/"
   },
   {
     "title": "Attacking and Defending RAG Systems",
     "date": "Mar 2026",
     "tagline": "Can an attacker trick an AI assistant into leaking its private documents?",
-    "credit": "Built with Zhisheng Qi, on top of an open-source attack framework.",
+    "credit": "Built with a project partner, on top of an open-source attack framework.",
     "category": "AI and search",
     "stack": [
       "Python",
@@ -238,14 +247,15 @@
       "TinyLlama"
     ],
     "highlights": [
-      "An undefended system leaked data in every completed attack run",
+      "An undefended system leaked data in both completed attack runs",
       "Filtering retrieved documents by similarity (0.70 cutoff) stopped every attack we ran",
-      "A cutoff that strict can also block genuine questions, which remains the open problem"
+      "The same cutoff also blocked all 50 ordinary test questions, so whether it is usable remains open"
     ],
     "github_url": null,
     "live_url": null,
     "image": "assets/rag-security.webp",
-    "image_alt": "Bar chart: attack success rate of 100% with no defense and 0% with a similarity threshold"
+    "image_alt": "Bar chart: attack success rate of 100% with no defense and 0% with a similarity threshold",
+    "report_url": "reports/rag-security/"
   },
   {
     "title": "Battery Materials Property Analysis",
@@ -268,9 +278,10 @@
     "live_url": "https://hritvik16.github.io/CS-670-Project/",
     "image": "assets/battery-materials.webp",
     "image_alt": "Bar chart of missing data by battery property, from 47.0% for voltage to 91.7% for Coulombic efficiency",
-    "live_label": "Read the report",
-    "credit": "My solo version of a CS 553 team project with Daniel Kutnyi and Nabil Abdel-Rahman.",
-    "report": true
+    "live_label": "Technical report",
+    "credit": "My solo version of a CS 553 project made with two partners.",
+    "report": true,
+    "report_url": "reports/battery-materials/"
   },
   {
     "title": "Planets",
@@ -288,6 +299,7 @@
     "github_url": null,
     "live_url": "https://hritvik16.github.io/Planets/",
     "image": "assets/planets.webp",
-    "image_alt": "Blue planet covered in pink spiky mountains"
+    "image_alt": "Planet with blue and white spiky mountains and smooth green lowlands",
+    "report_url": "reports/planets/"
   }
 ]

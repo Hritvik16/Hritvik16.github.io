@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Island Generator project report</title>
+<meta name="description" content="A procedural island generator built in Unity and ported to the browser: how layered noise and six outline masks become 3D islands, and what was left unfinished.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;750&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--ink:light-dark(#191919,#efefef);--mut:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#dcdcdc,#3a3a3a);--sea:light-dark(#173a7a,#12295a);--track:light-dark(#f0f0f0,#262626);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--rest:light-dark(#b5b5b5,#686868)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.band>*{max-width:1120px;margin-inline:auto}
+header{background:var(--sea);color:#fff}header .mut{color:#cfdcf5}h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;font-weight:750;margin:0 auto 14px;text-wrap:balance}
+h2{font-size:clamp(23px,2.6vw,30px);line-height:1.15;font-weight:750;margin:0 auto 10px;text-wrap:balance}h3{font-size:17px;margin:26px 0 6px}p{max-width:70ch;margin:0 0 14px}.band>p{margin-inline:auto;max-width:1120px}.band>p>span{display:block;max-width:70ch}
+.mut{color:var(--mut)}.small{font-size:14px}section+section{border-top:1px solid var(--line)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:center}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,48px)}
+@media(max-width:820px){.split,.two{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0}img{max-width:100%;height:auto;display:block;border-radius:4px}figcaption{font-size:14px;margin-top:8px;color:var(--mut)}header figcaption{color:#cfdcf5}
+.row{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr);gap:4px 14px;align-items:center;padding:7px 0}.lab{font-size:15px;line-height:1.3}.plot{position:relative}
+.bar{display:flex;align-items:center;gap:8px;margin:2px 0;font-size:14px;font-variant-numeric:tabular-nums}.fill{height:18px;border-radius:0 4px 4px 0;flex:none}.stack{display:flex;gap:2px;height:22px}.stack i{display:block}
+.ref{position:absolute;top:-5px;bottom:-5px;border-left:1.5px dashed var(--mut)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:8px auto 12px}.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mut);font-weight:600}
+details{margin-top:14px}summary{cursor:pointer;min-height:32px;font-size:15px}ul{padding-left:20px;max-width:75ch}li{margin:7px 0}code{overflow-wrap:anywhere;font-size:.9em}
+h4{font-size:17px;margin:22px 0 6px}h3{font-size:clamp(19px,2vw,22px);line-height:1.2;margin:0 auto 8px;text-wrap:balance}
+.sub{margin-top:clamp(36px,4vw,52px)!important}.sub>p>span{display:block;max-width:70ch}
+nav{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px}nav a{color:inherit;padding:6px 0}a{color:light-dark(#1b62b8,#7db6f5)}header a{color:#fff}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px 28px}.facts b{display:block;font-size:26px;line-height:1.15;font-weight:750;font-variant-numeric:tabular-nums}.facts span{font-size:14px;color:var(--mut)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.5vw,28px)}@media(max-width:820px){.three{grid-template-columns:minmax(0,1fr)}}section{scroll-margin-top:8px}.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.six{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}@media(max-width:820px){.steps,.six{grid-template-columns:repeat(2,minmax(0,1fr))}}</style></head><body>
+<header class="band"><div class="split"><div><h1>Island Generator: sculpting islands by multiplying noise with an outline</h1>
+<p>A small tool that turns random noise into a 3D island. It was built in Unity over two days in November 2025, inspired by the islands of One Piece. A browser version followed in December 2026.</p>
+<p>It makes one island at a time, as bare terrain. A biome system was started but never connected.</p>
+<p class="mut small">Project report, December 2026. <a href="https://hritvik16.github.io/OP_Worlds/">Try the demo</a> · <a href="https://github.com/Hritvik16/OP_Worlds">Code on GitHub</a></p></div>
+<figure><img src="img/hero.jpg" width="1200" height="675" alt="Rocky green and brown island with several peaks rising from a teal sea"><figcaption>An island from the generator. Look at the colours: sand at the waterline, grass on gentle ground, bare rock where it is steep.</figcaption></figure></div></header>
+<main>
+<section class="band"><div class="facts"><div><b>4</b><span>layers of noise</span></div><div><b>6</b><span>island outlines</span></div><div><b>5</b><span>sliders in the demo</span></div><div><b>65,536</b><span>height points in the Unity version</span></div><div><b>48,400</b><span>height points in the browser version</span></div></div></section>
+
+<section class="band" id="how"><h2>An island is noise multiplied by a shape</h2>
+<p><span>Perlin noise is a standard way to make smooth randomness, like soft clouds. On its own it gives endless hills. The outline mask is what turns it into an island.</span></p>
+<div class="steps"><figure><img src="img/step1.jpg" width="440" height="440" loading="lazy" alt="Grey cloudy noise"><figcaption>1. Four layers of noise. Each layer has twice the detail and half the strength of the last.</figcaption></figure><figure><img src="img/step2.jpg" width="440" height="440" loading="lazy" alt="White star-like blob fading to black"><figcaption>2. The outline mask. White keeps the land; black pushes it down to the sea floor.</figcaption></figure><figure><img src="img/step3.jpg" width="440" height="440" loading="lazy" alt="Dim noise limited to the shape of the blob"><figcaption>3. The two multiplied. The noise is first raised to a power, which flattens lowlands and leaves sharp peaks.</figcaption></figure><figure><img src="img/irregular.jpg" width="440" height="440" loading="lazy" alt="Top-down island with rock, grass and sand in teal water"><figcaption>4. Everything above sea level becomes land, coloured by height and slope.</figcaption></figure></div>
+<p class="small mut" style="margin-top:12px"><span>Drawn for this report by running the demo’s formulas at its starting settings, seen from above. In steps 1 to 3, brighter means higher or stronger.</span></p>
+<div class="sub"><p><span>The result is a grid of heights. The program places one point for each and joins neighbours with triangles. Moving a slider repeats the whole calculation and rebuilds the surface.</span></p></div></section>
+
+<section class="band" id="shapes"><h2>Six outlines give the same noise six different coasts</h2>
+<p><span>All six islands below use identical noise. Only the mask changes.</span></p>
+<div class="six"><figure><img src="img/circle.jpg" width="440" height="440" loading="lazy" alt="Compact island"><figcaption><b>Circle.</b> Strongest in the middle, fading evenly to the edge.</figcaption></figure><figure><img src="img/crescent.jpg" width="440" height="440" loading="lazy" alt="Curved island"><figcaption><b>Crescent.</b> One circle with a shifted circle subtracted.</figcaption></figure><figure><img src="img/ring.jpg" width="440" height="440" loading="lazy" alt="Ring of land around open water"><figcaption><b>Ring.</b> A large circle minus a smaller one. Look for the lagoon in the middle.</figcaption></figure><figure><img src="img/archipelago.jpg" width="440" height="440" loading="lazy" alt="Several separate islands"><figcaption><b>Archipelago.</b> Five small circles set around a centre.</figcaption></figure><figure><img src="img/warped.jpg" width="440" height="440" loading="lazy" alt="Island with a disturbed coast"><figcaption><b>Warped.</b> A circle whose coordinates are bent by more noise.</figcaption></figure><figure><img src="img/irregular.jpg" width="440" height="440" loading="lazy" alt="Island with an uneven coast"><figcaption><b>Irregular.</b> A circle whose radius changes with noise. The demo starts here.</figcaption></figure></div></section>
+
+<section class="band" id="versions"><h2>The browser port is a close relative, not an exact copy</h2>
+<div class="scroll"><table><thead><tr><th></th><th>Unity version</th><th>Browser version</th></tr></thead><tbody>
+<tr><td><b>Grid</b></td><td>256 × 256 points, 130,050 triangles</td><td>220 × 220 points, 95,922 triangles</td></tr>
+<tr><td><b>Noise</b></td><td>Unity’s built-in Perlin noise</td><td>A JavaScript Perlin noise, close but not identical</td></tr>
+<tr><td><b>Controls</b></td><td>Every setting, in the Unity editor</td><td>An outline menu, five sliders and a “New island” button</td></tr>
+<tr><td><b>Randomness</b></td><td>One fixed noise pattern. Variety comes from the settings</td><td>Each new island samples a random part of the noise</td></tr>
+<tr><td><b>Colour</b></td><td>A Shader Graph material (a shader built from connected blocks)</td><td>One colour per point, from height and slope</td></tr>
+<tr><td><b>Shape tuning</b></td><td>Original formulas</td><td>Taller terrain, and adjusted ring, crescent and archipelago masks</td></tr>
+</tbody></table></div></section>
+
+<section class="band" id="end"><h2>The terrain works; the world around it was not built</h2>
+<div class="two"><div><h3>Unfinished or missing</h3><ul><li><b>Biomes.</b> Eight types are named and four have height, moisture and colour ranges. Nothing reads them, and there is no moisture map.</li><li><b>Beach and cliff maps.</b> The Unity code calculates both, but the mesh ignores them. The material finds beaches and cliffs by itself.</li><li><b>A world of islands.</b> Each run makes one island, with no plants, rivers or towns.</li><li><b>Measurements.</b> No speed tests were recorded, so this report makes no speed claim.</li></ul></div>
+<div><h3>Credits and links</h3><p>Made by Hritvik Jekki Venkateshwarulu. The Unity version uses Unity 6 and C#. The browser version draws with Three.js, used under the MIT licence.</p><p><a href="https://hritvik16.github.io/OP_Worlds/">Open the demo</a><br><a href="https://github.com/Hritvik16/OP_Worlds">Code on GitHub</a></p></div></div>
+<p class="small mut" style="margin-top:18px"><span><b>How AI was used:</b> AI tools helped build the browser version and write this report.</span></p><details><summary>Where each number comes from</summary><ul class="small"><li>Noise layers and height formula: <code>Assets/Scripts/IslandHeightmapGenerator.cs</code></li><li>Outlines: <code>Assets/Scripts/IslandShapeGenerator.cs</code></li><li>Grid sizes: <code>Assets/Scenes/Testing.unity</code> and <code>docs/index.html</code>. A grid of N × N points has 2 × (N − 1)² triangles.</li><li>Browser version: <code>docs/index.html</code></li><li>Biomes: <code>Assets/BiomeDB.asset</code> and <code>Assets/Scripts/BiomeType.cs</code></li><li>Dates: git history. The Unity work is dated 15 and 16 November 2025, after a first empty commit on the 14th.</li></ul></details></section>
+</main>
+</body></html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wortis project report</title>
+<meta name="description" content="Wortis is a falling-block word game with 3D letter cubes that runs in the browser. How it plays, how it was adapted to phones, and why it still loads slowly.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;750&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--ink:light-dark(#191919,#efefef);--mut:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#dcdcdc,#3a3a3a);--sea:light-dark(#173a7a,#12295a);--track:light-dark(#f0f0f0,#262626);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--rest:light-dark(#b5b5b5,#686868)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.band>*{max-width:1120px;margin-inline:auto}
+header{background:var(--sea);color:#fff}header .mut{color:#cfdcf5}h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;font-weight:750;margin:0 auto 14px;text-wrap:balance}
+h2{font-size:clamp(23px,2.6vw,30px);line-height:1.15;font-weight:750;margin:0 auto 10px;text-wrap:balance}h3{font-size:17px;margin:26px 0 6px}p{max-width:70ch;margin:0 0 14px}.band>p{margin-inline:auto;max-width:1120px}.band>p>span{display:block;max-width:70ch}
+.mut{color:var(--mut)}.small{font-size:14px}section+section{border-top:1px solid var(--line)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:center}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,48px)}
+@media(max-width:820px){.split,.two{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0}img{max-width:100%;height:auto;display:block;border-radius:4px}figcaption{font-size:14px;margin-top:8px;color:var(--mut)}header figcaption{color:#cfdcf5}
+.row{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr);gap:4px 14px;align-items:center;padding:7px 0}.lab{font-size:15px;line-height:1.3}.plot{position:relative}
+.bar{display:flex;align-items:center;gap:8px;margin:2px 0;font-size:14px;font-variant-numeric:tabular-nums}.fill{height:18px;border-radius:0 4px 4px 0;flex:none}.stack{display:flex;gap:2px;height:22px}.stack i{display:block}
+.ref{position:absolute;top:-5px;bottom:-5px;border-left:1.5px dashed var(--mut)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:8px auto 12px}.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mut);font-weight:600}
+details{margin-top:14px}summary{cursor:pointer;min-height:32px;font-size:15px}ul{padding-left:20px;max-width:75ch}li{margin:7px 0}code{overflow-wrap:anywhere;font-size:.9em}
+h4{font-size:17px;margin:22px 0 6px}h3{font-size:clamp(19px,2vw,22px);line-height:1.2;margin:0 auto 8px;text-wrap:balance}
+.sub{margin-top:clamp(36px,4vw,52px)!important}.sub>p>span{display:block;max-width:70ch}
+nav{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px}nav a{color:inherit;padding:6px 0}a{color:light-dark(#1b62b8,#7db6f5)}header a{color:#fff}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px 28px}.facts b{display:block;font-size:26px;line-height:1.15;font-weight:750;font-variant-numeric:tabular-nums}.facts span{font-size:14px;color:var(--mut)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.5vw,28px)}@media(max-width:820px){.three{grid-template-columns:minmax(0,1fr)}}section{scroll-margin-top:8px}</style></head><body>
+<header class="band"><div class="split"><div><h1>Wortis: a falling-block game where you clear rows by spelling words</h1>
+<p>Each falling cube has a letter on every face. Turn it to the letter you want, drop it, and complete a five-letter word to clear the row. It runs in the browser on desktop and phones, with no account needed.</p>
+<p>The catch is the first visit. In a test at 10 Mbps, the live game took 17.8 seconds to draw anything.</p>
+<p class="mut small">Project report, December 2026. <a href="https://wortis.in/">Play Wortis</a></p></div>
+<figure><img src="img/hero.jpg" width="1200" height="675" alt="Letter cubes on a narrow board spelling S, M, A, R with one space left"><figcaption>The tutorial board. Look at the gold square: a T there finishes SMART. The blue square shows where the falling cube would land now.</figcaption></figure></div></header>
+<main>
+<section class="band"><nav aria-label="Contents"><a href="#play">How it plays</a><a href="#design">Design</a><a href="#phones">Phones</a><a href="#load">Load time</a><a href="#wrong">What went wrong</a><a href="#end">Limits and credits</a></nav>
+<div class="facts" style="margin-top:22px"><div><b>5 × 7</b><span>board, in cubes</span></div><div><b>6</b><span>different letters on every cube</span></div><div><b>15,920</b><span>five-letter words accepted</span></div><div><b>62 MB</b><span>game files before compression</span></div><div><b>Oct 2024</b><span>first web build</span></div></div></section>
+
+<section class="band" id="play"><h2>One cube gives you six choices, and a wrong row stays for good</h2>
+<p><span>Pick a letter from the six shown under the board, move the cube over a column, and let it fall or drop it fast. A full row that spells a word disappears, and the cubes above fall down. The game ends when a column overflows.</span></p>
+<div class="three"><figure><img src="img/water1.jpg" width="700" height="603" loading="lazy" style="border:1px solid var(--line)" alt="Board with WATE on the bottom row and an R cube falling"><figcaption>1. WATE needs one more letter. An R is falling over the empty column.</figcaption></figure><figure><img src="img/water2.jpg" width="700" height="603" loading="lazy" style="border:1px solid var(--line)" alt="Bottom row now spells WATER"><figcaption>2. The R lands. Look at the bottom row: it now reads WATER.</figcaption></figure><figure><img src="img/water3.jpg" width="700" height="603" loading="lazy" style="border:1px solid var(--line)" alt="The WATER row is gone and the score reads 8"><figcaption>3. The row clears and the rest drops. The score is now 8: four for W, one for each other letter.</figcaption></figure></div>
+<p class="small mut" style="margin-top:12px"><span>Frames from a 2025 recording. The look has changed since, but WATER is still worth 8 points before any multiplier.</span></p>
+<div class="split sub"><figure><img src="img/latex.jpg" width="1180" height="620" loading="lazy" alt="Two board states: LATE with an X falling, then LATEX cleared while QQOXY remains"><figcaption>Left, an X falls toward LATE. Right, LATEX has cleared. Look at the bottom row: QQOXY is full but not a word, so it stays.</figcaption></figure>
+<div><h3>The rules create the pressure</h3><p>A full row that is not a word can never be cleared. It takes away one of only seven rows.</p><p>Rare letters pay more: X is worth 10, while J, Q and Z are worth 8. Each word cleared in a run also raises the multiplier. The first word counts once, the second twice, and so on.</p><p>The normal falling speed never increases. The difficulty comes from the board filling up.</p></div></div></section>
+
+<section class="band" id="design"><h2>Small design choices keep a random game fair and readable</h2>
+<div class="scroll"><table><thead><tr><th>Part</th><th>How it works</th></tr></thead><tbody>
+<tr><td><b>Fair letters</b></td><td>Every cube gets two different vowels, two common consonants and two letters from whatever is left, then the faces are shuffled. No cube is all rare letters.</td></tr>
+<tr><td><b>Turning a cube</b></td><td>The game keeps track of which letter is on the front, back, left, right, top and bottom. Choosing a letter rolls the cube until that face is in front, then turns the letters upright.</td></tr>
+<tr><td><b>Landing marker</b></td><td>A see-through cube sits where the current one would land.</td></tr>
+<tr><td><b>Almost-a-word hint</b></td><td>When a row has four letters, the game tries all 26 in the gap. If any makes a word, the gap pulses gold for two seconds. It never says which letter.</td></tr>
+<tr><td><b>Hold</b></td><td>One cube can be set aside and swapped back later, once per drop.</td></tr>
+<tr><td><b>Sound</b></td><td>The clicks, thuds and chimes are calculated by the game when it starts, not loaded as recordings.</td></tr>
+<tr><td><b>Coming back</b></td><td>A day streak, a daily goal of three words and a top-10 board.</td></tr>
+</tbody></table></div>
+<div class="sub"><h3>The tutorial teaches without a word of instruction</h3><p><span>A first-time player starts with SMAR already on the board. The cube hovers and cannot fall. A pulsing dot shows where to tap for the T, then where to move, then how to swipe down. Each step unlocks only the action it teaches. A wrong move brings back the earlier step. The lesson ends as the player drops the T that completes SMART.</span></p></div></section>
+
+<section class="band" id="phones"><h2>The phone version does less work for nearly the same picture</h2>
+<p><span>In November 2026 a round of changes set out to make phones run cooler. These are the design changes. Temperature and battery use were not measured.</span></p>
+<div class="scroll"><table><thead><tr><th>Setting</th><th>Before</th><th>On phones now</th></tr></thead><tbody>
+<tr><td><b>Frame rate</b></td><td>60 a second</td><td>30 a second</td></tr>
+<tr><td><b>Sharpness</b></td><td>The screen’s full pixel density</td><td>At most 2 pixels per point. A 3x screen then draws 2.25 times fewer pixels</td></tr>
+<tr><td><b>Shadow map</b> (the image shadows are read from)</td><td>2048 pixels a side, reaching 50 m</td><td>1024 a side, reaching 30 m: a quarter of the pixels at similar detail</td></tr>
+<tr><td><b>Bloom</b> (the glow around bright letters)</td><td>Default resolution</td><td>Quarter resolution</td></tr>
+</tbody></table></div>
+<ul><li><b>One shadow per cube.</b> Each of a cube’s six faces used to cast its own shadow. One hidden cube now casts them all, on every device.</li><li><b>Text is rebuilt only when it changes.</b> The score and streak labels no longer redo the same work every frame.</li><li><b>The top bar rearranges itself.</b> Narrow screens get two rows of badges, so they no longer collide.</li></ul></section>
+
+<section class="band" id="load"><h2>Loading is still the biggest problem</h2>
+<div class="sub" style="margin-top:0!important"><h3>The build more than tripled in size, then shrank by 39%</h3><p><span>Total size of the published game files, before compression, in megabytes. Smaller is better.</span></p><div><div class="row"><div class="lab">November 2024</div><div><div class="bar" title="Build size: 29.8 MB"><span class="fill" style="width:calc((100% - 70px)*0.2893);background:var(--s1)"></span>29.8 MB</div></div></div><div class="row"><div class="lab">August 2025</div><div><div class="bar" title="Build size: 102.5 MB"><span class="fill" style="width:calc((100% - 70px)*0.9951);background:var(--s1)"></span>102.5 MB</div></div></div><div class="row"><div class="lab">November 2025</div><div><div class="bar" title="Build size: 99.9 MB"><span class="fill" style="width:calc((100% - 70px)*0.9699);background:var(--s1)"></span>99.9 MB</div></div></div><div class="row"><div class="lab">November 2026, live now</div><div><div class="bar" title="Build size: 62.1 MB"><span class="fill" style="width:calc((100% - 70px)*0.6029);background:var(--s1)"></span>62.1 MB</div></div></div></div>
+<p class="small mut" style="margin-top:10px"><span>In the live build, 47.6 MB is compiled code and 14.1 MB is art and other data. Over the last step the data shrank by 48.5 MB while the code grew by 10.7 MB.</span></p></div>
+<div class="sub"><h3>Better compression helped, except on a slow processor</h3><p><span>Seconds until the game first draws something. Lower is better; the target was 10. Brotli compresses more than gzip, which the live site uses: 14.0 MB to download instead of 18.9. Unpacking it takes more processor time.</span></p>
+<div class="key"><span><i style="background:var(--s1)"></i>Live site, gzip</span><span><i style="background:var(--s2)"></i>Same build, Brotli on a test server</span></div><div><div class="row"><div class="lab">10 Mbps</div><div><div class="bar" title="Live site, gzip: 17.8 s"><span class="fill" style="width:calc((100% - 70px)*0.8900);background:var(--s1)"></span>17.8 s</div><div class="bar" title="Same build, Brotli: 14.0 s"><span class="fill" style="width:calc((100% - 70px)*0.7000);background:var(--s2)"></span>14.0 s</div></div></div><div class="row"><div class="lab">10 Mbps, processor slowed 4 times</div><div><div class="bar" title="Live site, gzip: 18.2 s"><span class="fill" style="width:calc((100% - 70px)*0.9100);background:var(--s1)"></span>18.2 s</div><div class="bar" title="Same build, Brotli: 19.4 s"><span class="fill" style="width:calc((100% - 70px)*0.9700);background:var(--s2)"></span>19.4 s</div></div></div><div class="row"><div class="lab">25 Mbps</div><div><div class="bar" title="Live site, gzip: 9.0 s"><span class="fill" style="width:calc((100% - 70px)*0.4500);background:var(--s1)"></span>9.0 s</div><div class="bar" title="Same build, Brotli: 8.5 s"><span class="fill" style="width:calc((100% - 70px)*0.4250);background:var(--s2)"></span>8.5 s</div></div></div></div>
+<p class="small mut" style="margin-top:10px"><span>Measured on 12 November 2026 in automated Chrome with an empty cache, a phone-sized window and 40 ms of network delay. The computer and the number of repeats were not recorded. On a real iPhone, one informal test took a minute or more, so treat these as best cases.</span></p></div>
+<div class="sub"><h3>An experiment removed a third of the build and still missed the target</h3><p><span>It halved the resolution of the letter images, dropped the splash screen, and removed unused code and effects. The game looked the same at phone size. This version is not on the live site.</span></p>
+<div class="scroll"><table><thead><tr><th></th><th>Live build</th><th>Experiment</th><th>Change</th></tr></thead><tbody>
+<tr><td>Files before compression</td><td>62.1 MB</td><td>41.4 MB</td><td>33% smaller</td></tr>
+<tr><td>Download with gzip</td><td>18.9 MB</td><td>13.1 MB</td><td>31% smaller</td></tr>
+<tr><td>Download with Brotli</td><td>14.0 MB</td><td>9.8 MB</td><td>30% smaller</td></tr>
+<tr><td>First draw at 10 Mbps, Brotli</td><td>14.0 s</td><td>11.9 s</td><td>2.1 s sooner</td></tr>
+<tr><td>The same, processor slowed 4 times</td><td>19.4 s</td><td>12.7 s</td><td>6.7 s sooner</td></tr>
+</tbody></table></div></div></section>
+
+<section class="band" id="wrong"><h2>Two problems came from the web platform, not the game rules</h2>
+<div class="two"><div><h3>One tap moved the cube twice</h3><p>After a touch, a simulated mouse click followed. The game listened to both, so a single tap could count as two moves.</p><p>The fix ignores mouse input once a touch has been seen, turns the simulation off, and drops a second action within 0.12 seconds.</p></div>
+<div><h3>Large files were hard to publish</h3><p>In early August 2025 the history of the public build shows about two days of attempts: separate large-file storage, hosting the files elsewhere, compression on and off, then plain files again.</p><p>Later builds add a version tag to each file’s address, so browsers fetch the new game and not a saved old one.</p></div></div></section>
+
+<section class="band" id="end"><h2>What this report can’t tell you</h2>
+<div class="two"><div><h3>Limits</h3><ul><li>As of mid-November 2026, only family had tested it. Whether strangers understand or enjoy it is unknown.</li><li>Load times come from one test session, and a real phone was slower.</li><li>No frame rate, heat or battery measurements were found.</li><li>The code was read for this report. The game was not replayed.</li></ul></div>
+<div><h3>Credits and links</h3><p>Made by Hritvik Jekki Venkateshwarulu with Unity 6 and C#. PlayFab, an online game service, handles guest sign-in, scores and gameplay events.</p><p><a href="https://wortis.in/">Play in the browser</a><br><a href="https://github.com/Hritvik16/Wortis">Published game files on GitHub</a>. The source code is not public.</p></div></div>
+<p class="small mut" style="margin-top:18px"><span><b>How AI was used:</b> AI tools helped write the public README and this report.</span></p><details><summary>Where each number comes from</summary><ul class="small"><li>Board, scoring, letters, hint, hold and tutorial: the game’s source code, November 2026 version.</li><li>Accepted words: a count of the five-letter entries in the game’s word list, which has 25,663 entries of two to five letters. Only five-letter words can clear a row.</li><li>Build sizes: the four files in <code>Build/</code> added together at each date in the public repository. One MB is a million bytes.</li><li>Load times and the size experiment: the project’s test notes of 12 and 13 November 2026.</li><li>Phone settings: the source code and the page that loads the live game.</li><li>Publishing history: commit dates in the public repository.</li></ul></details></section>
+</main>
+</body></html>

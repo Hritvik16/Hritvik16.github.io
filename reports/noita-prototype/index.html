@@ -1,0 +1,144 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3D Noita Prototype project report</title>
+<meta name="description" content="Progress report on a 3D action game, inspired by Noita, in which the whole world is simulated on the graphics chip.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;750&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--ink:light-dark(#191919,#efefef);--mut:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#dcdcdc,#3a3a3a);--sea:light-dark(#173a7a,#12295a);--track:light-dark(#f0f0f0,#262626);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--rest:light-dark(#b5b5b5,#686868)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.band>*{max-width:1120px;margin-inline:auto}
+header{background:var(--sea);color:#fff}header .mut{color:#cfdcf5}h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;font-weight:750;margin:0 auto 14px;text-wrap:balance}
+h2{font-size:clamp(23px,2.6vw,30px);line-height:1.15;font-weight:750;margin:0 auto 10px;text-wrap:balance}h3{font-size:17px;margin:26px 0 6px}p{max-width:70ch;margin:0 0 14px}.band>p{margin-inline:auto;max-width:1120px}.band>p>span{display:block;max-width:70ch}
+.mut{color:var(--mut)}.small{font-size:14px}section+section{border-top:1px solid var(--line)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:center}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,48px)}
+@media(max-width:820px){.split,.two{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0}img{max-width:100%;height:auto;display:block;border-radius:4px}figcaption{font-size:14px;margin-top:8px;color:var(--mut)}header figcaption{color:#cfdcf5}
+.row{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr);gap:4px 14px;align-items:center;padding:7px 0}.lab{font-size:15px;line-height:1.3}.plot{position:relative}
+.bar{display:flex;align-items:center;gap:8px;margin:2px 0;font-size:14px;font-variant-numeric:tabular-nums}.fill{height:18px;border-radius:0 4px 4px 0;flex:none}.stack{display:flex;gap:2px;height:22px}.stack i{display:block}
+.ref{position:absolute;top:-5px;bottom:-5px;border-left:1.5px dashed var(--mut)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:8px auto 12px}.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mut);font-weight:600}
+details{margin-top:14px}summary{cursor:pointer;min-height:32px;font-size:15px}ul{padding-left:20px;max-width:75ch}li{margin:7px 0}code{overflow-wrap:anywhere;font-size:.9em}
+h4{font-size:17px;margin:22px 0 6px}h3{font-size:clamp(19px,2vw,22px);line-height:1.2;margin:0 auto 8px;text-wrap:balance}
+.sub{margin-top:clamp(36px,4vw,52px)!important}.sub>p>span{display:block;max-width:70ch}
+nav{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px}nav a{color:inherit;padding:6px 0}a{color:light-dark(#1b62b8,#7db6f5)}header a{color:#fff}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px 28px}.facts b{display:block;font-size:26px;line-height:1.15;font-weight:750;font-variant-numeric:tabular-nums}.facts span{font-size:14px;color:var(--mut)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.5vw,28px)}@media(max-width:820px){.three{grid-template-columns:minmax(0,1fr)}}section{scroll-margin-top:8px}</style></head><body>
+<header class="band"><div class="split"><div><h1>3D Noita Prototype: fighting through a body made of 12.5 cm cubes</h1>
+<p>A 3D action game inspired by Noita, where every bit of the world can burn, melt, flow or bleed. The simulation and the drawing both run on the graphics chip.</p>
+<p>You can play from the entrance to a boss fight and out. On an 8 GB M1 MacBook Air, typical frames fit 60 a second, but rooms full of moving blood still cause slow ones.</p>
+<p class="mut small">Progress report, December 2026. Still in development; the code is private. <a href="../../demos/noita/">Play in the browser</a></p></div>
+<figure><img src="img/warden.jpg" width="1200" height="675" alt="Small armoured character facing a large pale creature in a red ribbed cavern"><figcaption>The boss arena. Look at the coloured cells on the player&#39;s back: those are the organs that decide what the player can do.</figcaption></figure></div></header>
+<main>
+<section class="band"><nav aria-label="Contents"><a href="#built">What works now</a><a href="#how">How the world moves</a><a href="#body">The body system</a><a href="#fluid">Liquids</a><a href="#speed">Speed</a><a href="#browser">In the browser</a><a href="#limits">Limits</a></nav>
+<div class="facts" style="margin-top:22px"><div><b>12.5 cm</b><span>voxel size</span></div><div><b>192 m</b><span>world width and depth, 128 m high</span></div><div><b>30</b><span>simulation steps a second</span></div><div><b>9</b><span>rooms on the way to the boss</span></div><div><b>542</b><span>automated tests passing on 20 December</span></div></div></section>
+
+<section class="band" id="built"><h2>There is a complete descent, from the entrance to a boss and out</h2>
+<p><span>The main level is the Gut, the inside of a huge living body. It is built from a seed, a number that decides the layout. An entrance and eight chambers are joined by ribbed tunnels that wind down about 90 m to an arena.</span></p>
+
+<figure><img src="img/gut.jpg" width="1390" height="872" loading="lazy" alt="Four views of red fleshy tunnels and chambers with a small armoured player"><figcaption>Four places in the Gut, captured in December. Top: a tunnel and a safe pocket. Bottom: a pool with two creatures, and a chamber fight. Look at the bottom right: the cord across the room is something to grapple and stand on.</figcaption></figure>
+<div class="scroll"><table><thead><tr><th>Part</th><th>State today</th></tr></thead><tbody>
+<tr><td><b>Levels</b></td><td>The Gut, plus an earlier mine level with wands, a shop and perks</td></tr>
+<tr><td><b>Enemies</b></td><td>Six kinds in the Gut, grown from the same organs the player uses. Their attacks throw real material into the world</td></tr>
+<tr><td><b>Boss</b></td><td>The Gut warden: about 5 m tall, 1,500 health, three phases</td></tr>
+<tr><td><b>Movement</b></td><td>Levitate, dash, cling, grapple and burrow, depending on your organs</td></tr>
+<tr><td><b>Saving</b></td><td>The desktop version saves every voxel, enemy, wound and shot in flight. The browser version has no saves</td></tr>
+<tr><td><b>Sound</b></td><td>None</td></tr>
+</tbody></table></div>
+
+<div class="sub"><h3>The boss shows each attack before it lands</h3><p><span>Every attack has a wind-up of at least 0.6 seconds with its own pose and colour. The warden also heals through veins under the floor, so cutting them buys time.</span></p>
+
+<figure><img src="img/telegraphs.jpg" width="1390" height="872" loading="lazy" alt="Four views of the boss: idle, glowing green, glowing orange, and rearing up in white"><figcaption>The warden at rest and in three wind-ups. Look at the colour of the floor: green means bile, orange means heat, and white means a stomp. Captured 11 December, before the current lighting.</figcaption></figure></div>
+</section>
+
+<section class="band" id="how"><h2>The graphics chip moves the world in three stages</h2>
+<p><span>Each voxel holds one material, such as flesh, blood, oil, acid, lava or bone. Thirty times a second the graphics chip works through every part of the world where something might move.</span></p>
+
+<div class="scroll"><table><thead><tr><th>Stage</th><th>What happens</th></tr></thead><tbody>
+<tr><td><b>1. React</b></td><td>Neighbouring materials are looked up in a table of reactions. Oil catches fire, water and lava make steam and rock, bile dissolves flesh.</td></tr>
+<tr><td><b>2. Press</b></td><td>Piled-up liquid is moved to open space nearby, so pools level out.</td></tr>
+<tr><td><b>3. Fall and flow</b></td><td>Voxels fall, slide and spread. Heavier liquid sinks below lighter, so oil floats on water.</td></tr>
+</tbody></table></div>
+
+<div class="sub"><h3>Thousands of workers, and no voxel counted twice</h3><p><span>A graphics chip updates many places at once, so two workers could move the same voxel. The world is split into small blocks that take turns in a 3D checkerboard: only blocks that do not touch run together. Tests count the voxels before and after to check that none are lost.</span></p>
+</div>
+
+<div class="sub"><h3>Still areas cost almost nothing</h3><p><span>The world is stored in chunks of 16 voxels a side. A chunk where nothing moves goes to sleep and wakes when something next to it changes. Drawing works by stepping a ray through the voxels for each pixel, at 640 by 400, then enlarging the image.</span></p>
+</div>
+</section>
+
+<section class="band" id="body"><h2>You build your character by placing organs</h2>
+<p><span>Instead of a weapon list, the player has a grid of organs. An organ works only if it is connected to the heart. It fires from whichever outlet it touches: left hand, right hand or mouth. Neighbours change each other: a heater sets a shot alight, and a nerve electrifies it. Some combinations hurt you. You can rearrange organs only in the safe pockets.</span></p>
+
+<div class="sub"><h3>The walls heal, if their veins are alive</h3><p><span>Carved flesh grows back from the edges, one voxel layer every 0.6 seconds. A hole of 1 m radius closes in 7 to 8 seconds. This needs a live vein within 4 m. Cut the vein and healing stops for 25 seconds; burn the flesh and it never heals.</span></p>
+</div>
+
+<div class="sub"><h3>Electricity follows real puddles</h3><p><span>A shock spreads through connected water, blood, bile or acid, but not oil or grease. It reaches up to 3 m by default, and it can hit the player too.</span></p>
+</div>
+</section>
+
+<section class="band" id="fluid"><h2>Small spills settle in half a second; huge ones never go flat</h2>
+<p><span>In early December the liquids were studied by pouring set amounts onto a flat floor and counting voxels at every step. A flask of 160 voxels was flat within half a second. Large pours ended as terraces, because the levelling stage only looks 32 voxels away.</span></p>
+
+<div class="sub"><h3>Height of the finished puddle, in voxels</h3><div><div class="row"><div class="lab">20,000 voxels poured</div><div class="plot"><div class="bar" title="Height: 3 voxels"><span class="fill" style="width:calc((100% - 52px)*0.3000);background:var(--s1)"></span>3</div></div></div>
+<div class="row"><div class="lab">100,000 voxels poured</div><div class="plot"><div class="bar" title="Height: 5 voxels"><span class="fill" style="width:calc((100% - 52px)*0.5000);background:var(--s1)"></span>5</div></div></div>
+<div class="row"><div class="lab">500,000 voxels poured</div><div class="plot"><div class="bar" title="Height: 9 voxels"><span class="fill" style="width:calc((100% - 52px)*0.9000);background:var(--s1)"></span>9</div></div></div>
+</div>
+
+<p><span>Looking 128 voxels away flattened the 20,000 pour, but doubled the cost of each step, from 5.5 to 11 ms. The shorter reach was kept.</span></p>
+</div>
+
+<div class="sub"><h3>Puddles used to have square corners</h3><p><span>Water stopped at the edges of sleeping chunks. Waking the next chunk when liquid presses on it fixed that. For this pour, the share of the puddle&#39;s edge lying exactly on a chunk border fell from 87% to 10%, where about 6% is expected by chance.</span></p>
+
+<figure><img src="img/puddle.jpg" width="1400" height="690" loading="lazy" alt="Two top-down maps of a puddle, blocky on the left and rounded on the right"><figcaption>The same pour seen from above, before (left) and after (right). Blue is one voxel deep, green two, yellow three. Look at the outline: on the left it follows the grey grid of chunks.</figcaption></figure></div>
+
+<div class="sub"><h3>Two more problems the counting exposed</h3><div class="split"><div><ul><li><b>Vanishing water.</b> On a staircase, 9 to 13 of 2,000 voxels disappeared. A request to wake a chunk was sometimes dropped. With the fix, none were lost.</li><li><b>Falling streams broke apart.</b> Under a tap, 53% of falling voxels touched no other water. A new rule stops voxels sliding sideways in mid-air, and that fell to 16%. The catch is that thin streams now fall about half as fast.</li></ul></div><figure><img src="img/stream.jpg" width="808" height="800" loading="lazy" alt="Two falling streams of pale blue cubes, scattered on the left and clumped on the right"><figcaption>A running tap under the old rule (left) and the new one (right). Look at the middle of the fall: single cubes become joined clumps, though gaps remain.</figcaption></figure></div>
+
+<p class="small mut"><span>These results are from 4 December. The liquid rules have changed since then.</span></p>
+</div>
+</section>
+
+<section class="band" id="speed"><h2>Typical frames fit 60 a second; the slowest 1% do not in blood-filled rooms</h2>
+<p><span>Bars show how long the graphics chip was busy for each frame in the Gut, in milliseconds. Lower is better. To reach 60 frames a second, a frame must fit in 16.7 ms.</span></p>
+
+<div class="key"><span><i style="background:var(--s1)"></i>Typical frame (median)</span><span><i style="background:var(--s2)"></i>Slowest 1% (99th percentile)</span><span>Dashed line: 16.7 ms</span></div>
+
+<div><div class="row"><div class="lab">Entrance</div><div class="plot"><div class="bar" title="Median: 10.5 ms"><span class="fill" style="width:calc((100% - 52px)*0.3500);background:var(--s1)"></span>10.5</div><div class="bar" title="99th percentile: 11.5 ms"><span class="fill" style="width:calc((100% - 52px)*0.3833);background:var(--s2)"></span>11.5</div><span class="ref" style="left:calc((100% - 52px)*0.5567)"></span></div></div>
+<div class="row"><div class="lab">Chamber</div><div class="plot"><div class="bar" title="Median: 12.5 ms"><span class="fill" style="width:calc((100% - 52px)*0.4167);background:var(--s1)"></span>12.5</div><div class="bar" title="99th percentile: 27.4 ms"><span class="fill" style="width:calc((100% - 52px)*0.9133);background:var(--s2)"></span>27.4</div><span class="ref" style="left:calc((100% - 52px)*0.5567)"></span></div></div>
+<div class="row"><div class="lab">Veins</div><div class="plot"><div class="bar" title="Median: 14.0 ms"><span class="fill" style="width:calc((100% - 52px)*0.4667);background:var(--s1)"></span>14.0</div><div class="bar" title="99th percentile: 25.9 ms"><span class="fill" style="width:calc((100% - 52px)*0.8633);background:var(--s2)"></span>25.9</div><span class="ref" style="left:calc((100% - 52px)*0.5567)"></span></div></div>
+<div class="row"><div class="lab">Safe pocket</div><div class="plot"><div class="bar" title="Median: 7.6 ms"><span class="fill" style="width:calc((100% - 52px)*0.2533);background:var(--s1)"></span>7.6</div><div class="bar" title="99th percentile: 15.2 ms"><span class="fill" style="width:calc((100% - 52px)*0.5067);background:var(--s2)"></span>15.2</div><span class="ref" style="left:calc((100% - 52px)*0.5567)"></span></div></div>
+<div class="row"><div class="lab">Boss arena</div><div class="plot"><div class="bar" title="Median: 11.5 ms"><span class="fill" style="width:calc((100% - 52px)*0.3833);background:var(--s1)"></span>11.5</div><div class="bar" title="99th percentile: 16.4 ms"><span class="fill" style="width:calc((100% - 52px)*0.5467);background:var(--s2)"></span>16.4</div><span class="ref" style="left:calc((100% - 52px)*0.5567)"></span></div></div>
+<div class="row"><div class="lab">Creatures, room 1</div><div class="plot"><div class="bar" title="Median: 10.4 ms"><span class="fill" style="width:calc((100% - 52px)*0.3467);background:var(--s1)"></span>10.4</div><div class="bar" title="99th percentile: 21.1 ms"><span class="fill" style="width:calc((100% - 52px)*0.7033);background:var(--s2)"></span>21.1</div><span class="ref" style="left:calc((100% - 52px)*0.5567)"></span></div></div>
+<div class="row"><div class="lab">Creatures, room 2</div><div class="plot"><div class="bar" title="Median: 11.5 ms"><span class="fill" style="width:calc((100% - 52px)*0.3833);background:var(--s1)"></span>11.5</div><div class="bar" title="99th percentile: 13.9 ms"><span class="fill" style="width:calc((100% - 52px)*0.4633);background:var(--s2)"></span>13.9</div><span class="ref" style="left:calc((100% - 52px)*0.5567)"></span></div></div>
+<div class="row"><div class="lab">During a fight</div><div class="plot"><div class="bar" title="Median: 10.7 ms"><span class="fill" style="width:calc((100% - 52px)*0.3567);background:var(--s1)"></span>10.7</div><div class="bar" title="99th percentile: 21.2 ms"><span class="fill" style="width:calc((100% - 52px)*0.7067);background:var(--s2)"></span>21.2</div><span class="ref" style="left:calc((100% - 52px)*0.5567)"></span></div></div>
+<div class="row"><div class="lab">After the fight</div><div class="plot"><div class="bar" title="Median: 10.7 ms"><span class="fill" style="width:calc((100% - 52px)*0.3567);background:var(--s1)"></span>10.7</div><div class="bar" title="99th percentile: 20.6 ms"><span class="fill" style="width:calc((100% - 52px)*0.6867);background:var(--s2)"></span>20.6</div><span class="ref" style="left:calc((100% - 52px)*0.5567)"></span></div></div>
+</div>
+
+<p class="small mut"><span>One scripted tour on an 8 GB M1 MacBook Air in December, drawn off screen at 640 by 400. It measures graphics work, not how smoothly frames reach the display.</span></p>
+
+<ul><li><b>What is slow:</b> one simulation step takes 11 to 17 ms when 500 to 700 chunks of blood and bile are awake.</li><li><b>What helped:</b> before this tour, typical graphics time was 12.5 to 21.6 ms. Every pixel was testing hundreds of enemy body parts, even those out of view. Skipping unseen parts fixed it.</li><li><b>The earlier mine level</b> was measured in a real window. Typical frames took 16.6 ms in all four tests, including a lava flood, and the slowest 1% took 17.8 to 18.5 ms. Memory peaked at 273 MiB.</li></ul>
+</section>
+
+<section class="band" id="browser"><h2>The same game runs in a browser, without saves</h2>
+<p><span>The browser version uses WebAssembly, which runs compiled code in a web page, and WebGPU, which gives a page access to the graphics chip. The download is about 9.3 MB, and you start in the Gut.</span></p>
+
+<ul><li><b>Browsers are stricter.</b> They refuse graphics programs that a desktop driver accepts, so parts of the simulation had to be rewritten to prove that all workers stay in step.</li><li><b>You need</b> a mouse, a keyboard and a browser with WebGPU.</li><li><b>Its speed has not been measured.</b> The figures above are for the desktop version.</li></ul>
+
+<p><span><a href="../../demos/noita/">Play it in the browser</a></span></p>
+</section>
+
+<section class="band" id="limits"><h2>This is a snapshot of unfinished work</h2>
+<ul><li>It describes the main version as of 20 December 2026, and the browser version of 23 December. Work began on 1 December.</li><li>All timings come from one computer.</li><li>The camera can clip into walls in tight tunnels, and the low drawing resolution looks blocky.</li><li>A saved game resumes from the same moment, but does not then play out identically, because the graphics chip&#39;s workers do not always finish in the same order.</li></ul>
+
+<p><span>Written in Rust, with wgpu for graphics and egui for menus. Inspired by <a href="https://noitagame.com/">Noita</a> by Nolla Games; this is a personal project with no connection to the studio.</span></p>
+
+<p class="small mut" style="margin-top:18px"><span><b>How AI was used:</b> Most of the code was written with AI coding assistants, directed by Hritvik. AI tools also helped write this report.</span></p><details><summary>Where each number comes from</summary><ul class="small">
+<li>Level, boss and enemies: the project&#39;s level and enemy design documents</li>
+<li>Healing, electricity and organs: its README, electricity and body documents</li>
+<li>Liquids: its liquid measurement report, 4 December</li>
+<li>Speed and memory: the performance tables in its README</li>
+<li>Tests: the project&#39;s record of its full run on 20 December</li>
+<li>Browser download size: the published game file</li>
+</ul><p class="small mut">The code is private, so these files cannot be linked.</p></details></section>
+
+</main></body></html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rollback-free simulation project report</title>
+<meta name="description" content="Two simulation nodes that keep running through network lag: how the highest-state-wins rule works, 771 against 9 steps a second, and what it gives up in accuracy.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;750&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--ink:light-dark(#191919,#efefef);--mut:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#dcdcdc,#3a3a3a);--sea:light-dark(#173a7a,#12295a);--track:light-dark(#f0f0f0,#262626);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--rest:light-dark(#b5b5b5,#686868)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.band>*{max-width:1120px;margin-inline:auto}
+header{background:var(--sea);color:#fff}header .mut{color:#cfdcf5}h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;font-weight:750;margin:0 auto 14px;text-wrap:balance}
+h2{font-size:clamp(23px,2.6vw,30px);line-height:1.15;font-weight:750;margin:0 auto 10px;text-wrap:balance}h3{font-size:17px;margin:26px 0 6px}p{max-width:70ch;margin:0 0 14px}.band>p{margin-inline:auto;max-width:1120px}.band>p>span{display:block;max-width:70ch}
+.mut{color:var(--mut)}.small{font-size:14px}section+section{border-top:1px solid var(--line)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:center}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,48px)}
+@media(max-width:820px){.split,.two{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0}img{max-width:100%;height:auto;display:block;border-radius:4px}figcaption{font-size:14px;margin-top:8px;color:var(--mut)}header figcaption{color:#cfdcf5}
+.row{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr);gap:4px 14px;align-items:center;padding:7px 0}.lab{font-size:15px;line-height:1.3}.plot{position:relative}
+.bar{display:flex;align-items:center;gap:8px;margin:2px 0;font-size:14px;font-variant-numeric:tabular-nums}.fill{height:18px;border-radius:0 4px 4px 0;flex:none}.stack{display:flex;gap:2px;height:22px}.stack i{display:block}
+.ref{position:absolute;top:-5px;bottom:-5px;border-left:1.5px dashed var(--mut)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:8px auto 12px}.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mut);font-weight:600}
+details{margin-top:14px}summary{cursor:pointer;min-height:32px;font-size:15px}ul{padding-left:20px;max-width:75ch}li{margin:7px 0}code{overflow-wrap:anywhere;font-size:.9em}
+h4{font-size:17px;margin:22px 0 6px}h3{font-size:clamp(19px,2vw,22px);line-height:1.2;margin:0 auto 8px;text-wrap:balance}
+.sub{margin-top:clamp(36px,4vw,52px)!important}.sub>p>span{display:block;max-width:70ch}
+nav{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px}nav a{color:inherit;padding:6px 0}a{color:light-dark(#1b62b8,#7db6f5)}header a{color:#fff}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px 28px}.facts b{display:block;font-size:26px;line-height:1.15;font-weight:750;font-variant-numeric:tabular-nums}.facts span{font-size:14px;color:var(--mut)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.5vw,28px)}@media(max-width:820px){.three{grid-template-columns:minmax(0,1fr)}}section{scroll-margin-top:8px}</style></head><body>
+<header class="band"><div class="split"><div><h1>Rollback-free simulation: two nodes that never wait for the network</h1>
+<p>Two programs each simulate half of a world and swap their border cells over a slow connection. Usually each step waits for the other side. Here both carry on, and a fixed rule settles any disagreement later.</p>
+<p>At 100 ms of delay it ran 771 steps a second, against 9 for the version that waits. The catch: the border can be wrong, and the test did not measure how wrong.</p>
+<p class="mut small">A solo course project for CS 630, Distributed Systems, June 2026. <a href="https://github.com/Hritvik16/CS-630-Project">Code on GitHub</a> &nbsp; <a href="https://hritvik16.github.io/CS-630-Project/">Try the browser demo</a></p></div>
+<figure><img src="img/demo.jpg" width="1200" height="675" alt="Forest fire simulations in two halves. The upper pair is labelled Keeps going, with 57% of border cells out of sync"><figcaption>The browser demo, a later JavaScript version. Look at the gap down the middle, where the two halves meet, and the counter below it: 57% of border cells disagree.</figcaption></figure></div></header>
+<main>
+<section class="band"><nav aria-label="Contents"><a href="#idea">The idea</a><a href="#speed">Speed</a><a href="#cost">What it gives up</a><a href="#limits">What the test missed</a><a href="#lessons">Lessons</a><a href="#end">Credits and sources</a></nav>
+<div class="facts" style="margin-top:22px"><div><b>86x</b><span>faster than waiting at 100 ms delay, warehouse world</span></div><div><b>16x</b><span>faster at the same delay, forest fire world</span></div><div><b>0</b><span>saved states and rollbacks</span></div><div><b>50</b><span>steps in each timed run, on one Mac</span></div></div></section>
+
+<section class="band" id="idea"><h2>When two halves disagree, the higher number wins</h2>
+<p><span>Splitting a simulation across computers creates a border problem. A fire on the left edge of one half should spread into the other, but news of it arrives late. There are two classic answers, and this project tries a third.</span></p>
+<div class="scroll"><table><thead><tr><th>Approach</th><th>What it does</th><th>What it costs</th></tr></thead><tbody>
+<tr><td><b>Wait (conservative)</b></td><td>Stops each step until the neighbour's border arrives</td><td>Speed: every step takes at least one network delay</td></tr>
+<tr><td><b>Guess and rewind (Time Warp)</b></td><td>Carries on, saves old states, and goes back when a late message proves it wrong</td><td>Memory for the saved states. Discussed in the project report, not built</td></tr>
+<tr><td><b>Guess and settle (this project)</b></td><td>Carries on, then applies one fixed rule to the border when the message arrives</td><td>Accuracy: a late message can overwrite newer, correct cells</td></tr>
+</tbody></table></div>
+<div class="sub"><h3>The rule is a single comparison per border cell</h3><p><span>Every cell is a number: 0 for empty, 1 for a tree or robot, 2 for fire or a package. When a border arrives, each node compares it with its own and keeps the larger value. Nothing is stored and nobody negotiates.</span></p>
+<ul><li><b>Workers</b> are Python programs that talk over gRPC, a common way for programs to call each other. Each holds a 100 x 100 grid.</li><li><b>A master</b> program asks both workers for steps and times them.</li><li><b>Network delay</b> is simulated: a background thread sleeps before sending the border.</li><li><b>Two worlds</b> use the same rule: robots crossing a warehouse, and a forest fire.</li></ul></div></section>
+
+<section class="band" id="speed"><h2>Waiting collapses as delay grows; carrying on does not</h2>
+<p><span>Steps (ticks) per second at each network delay. Higher is better. The two charts have different scales, because a forest fire step takes more computing.</span></p>
+<div class="key"><span><i style="background:var(--s1)"></i>Carries on</span><span><i style="background:var(--s2)"></i>Waits</span></div>
+<div class="two"><div><h3>Warehouse robots</h3><div id="wh"></div></div><div><h3>Forest fire</h3><div id="ff"></div></div></div>
+<p style="margin-top:18px"><span>The waiting result is close to a hard limit. If every step needs a message that takes 100 ms, no program can pass 10 steps a second. It managed 8.97 and 7.94.</span></p>
+<p><span>The rule itself is cheap. Checking a border of 10,000 cells took 0.88 ms when every cell disagreed. A border of one million took 67.7 ms, so the cost grows in line with the border's length.</span></p>
+<p class="small mut"><span>One published run per setting, with both workers and the master on one Apple Silicon Mac. No repeats were recorded, so small differences between bars mean little.</span></p></section>
+
+<section class="band" id="cost"><h2>"Highest state wins" keeps the speed by giving up the right order of events</h2>
+<p><span>The rule looks at what a cell is, not when it was in that state. Messages carry a step number, but the receiving code never uses it. Here is what that does to one border cell in the forest fire:</span></p>
+<div class="scroll"><table><thead><tr><th>Moment</th><th>Node A's cell</th><th>What happens</th></tr></thead><tbody>
+<tr><td><b>The fire reaches the border</b></td><td>Fire (2)</td><td>Both nodes have fire here. Node B sends its border, showing fire.</td></tr>
+<tr><td><b>One step later</b></td><td>Empty (0)</td><td>The tree has burnt out. This is correct.</td></tr>
+<tr><td><b>The late message arrives</b></td><td>Fire (2)</td><td>Fire beats empty, so the burnt-out cell is alight again.</td></tr>
+</tbody></table></div>
+<p style="margin-top:16px"><span>The project's own report reaches the same conclusion. Under lag, fire spreads faster or slower than the rules say it should. It calls the method "poorly suited" to physical processes where timing matters.</span></p>
+<div class="two"><div><h3>What is gained</h3><ul><li>Speed no longer depends on the network delay.</li><li>No memory is spent on old states.</li><li>Given the same two values, both nodes always pick the same winner. There is no tie to break.</li></ul></div>
+<div><h3>What is given up</h3><ul><li>The result depends on network timing, so it can differ from a simulation on one computer.</li><li>Errors lean one way: the rule can put fire or a tree back into a border cell, but never clear one.</li><li>A robot crossing the border can be copied, because "robot" beats "empty" on both sides. The visual demo adds a clean-up step for this. The timed code has none.</li></ul></div></div>
+<p><span>The report argues that the method suits robot path-finding better, where avoiding collisions matters more than exact history. That is an argument, not a measurement. No accuracy figures were recorded for either world.</span></p></section>
+
+<section class="band" id="limits"><h2>The speed test shows that waiting is slow, but it barely tested the rule</h2>
+<p><span>Reading the published test code next to its results turns up three limits. The speed comparison still stands: one version waits for the network and the other does not.</span></p>
+<div class="three"><div><h3>The worlds were quiet</h3><p>In the published code, the timed forest starts with no fire and the timed warehouse with no robots. Nothing reaches the border, so the two sides never disagree. Only the visual demo adds fires and robots.</p></div>
+<div><h3>The runs were short</h3><p>Fifty steps at 771 a second take about 65 ms. With a 100 ms delay, the warehouse run was over before its own first border message could arrive.</p></div>
+<div><h3>The network was simulated</h3><p>Everything ran on one computer with an added pause. Lost messages, crashed nodes and more than two nodes were not tested.</p></div></div>
+<p class="small mut" style="margin-top:18px"><span>An older version of both worlds, left commented out in the same file, did start with fires and robots. The files do not say which version produced the published numbers. A stronger test would use busy worlds, longer runs, and a count of cells that differ from a single-computer run.</span></p></section>
+
+<section class="band" id="lessons"><h2>The design got simpler as the project went on</h2>
+<ul><li><b>From materials to numbers.</b> The first plan ranked states as solid, liquid, gas. The report says this risked endless loops, where each state beats another in a circle. Plain numbers have a strict order, so that cannot happen.</li>
+<li><b>From UDP to gRPC.</b> UDP can lose messages, and recovering them would have become its own project. A reliable connection kept the focus on delay.</li>
+<li><b>From one world to two.</b> The forest fire showed the timing flaw most clearly. That is where the project's own warning about accuracy comes from.</li></ul></section>
+
+<section class="band" id="end"><h2>Credits, tools and sources</h2>
+<p><span>Built by Hritvik. The project report says AI tools helped to find edge cases, to write and debug the Python code, and to word and format the report. It uses the open-source grpcio, Matplotlib and NumPy libraries, and builds on published work on parallel simulation, listed in the report.</span></p>
+<p><a href="https://github.com/Hritvik16/CS-630-Project">Source code</a> &nbsp; <a href="https://hritvik16.github.io/CS-630-Project/">Browser demo</a> &nbsp; <a href="https://github.com/Hritvik16/CS-630-Project/blob/main/Project/CS_630_Project_Report.pdf">Original project report (PDF)</a></p>
+<p class="small mut" style="margin-top:18px"><span><b>How AI was used:</b> AI tools also helped build the browser demo and write this report.</span></p><details><summary>Where each number comes from</summary><ul class="small">
+<li>Steps per second: Table 1 of <code>CS_630_Project_Report.pdf</code>, matching <code>visualization.py</code>. The raw program output was not kept.</li>
+<li>86x and 16x: 771.42 / 8.97 and 128.92 / 7.94. The 65 ms: 50 / 771.42.</li>
+<li>Cost of the rule: Table 2 of the report, matching <code>plot_core.py</code></li>
+<li>The rule and the starting worlds: <code>simulation.py</code>. Delay and message handling: <code>worker.py</code>. Run length: <code>master.py</code></li>
+<li>Fires, robots and clean-up in the demo: <code>visual_demo.py</code></li>
+<li>Accuracy limits, design changes and AI use: sections 7 and 9 of the report</li></ul></details></section>
+</main>
+<script>{
+const L=[0,5,10,25,50,75,100],S={wh:[[645.30,719.39,740.24,768.08,793.30,735.39,771.42],[482.35,107.78,56.53,28.64,16.51,11.63,8.97],800],ff:[[129.87,132.48,131.71,131.90,132.10,127.03,128.92],[104.79,63.52,47.31,25.38,15.18,10.26,7.94],140]};
+const bar=(v,max,c,n)=>`<div class="bar" title="${n}: ${v} steps a second"><span class="fill" style="width:calc((100% - 48px)*${v/max});background:var(--${c})"></span>${v<100?v.toFixed(1):Math.round(v)}</div>`;
+for(const k in S)document.getElementById(k).innerHTML=L.map((l,i)=>`<div class="row" style="grid-template-columns:3.6rem minmax(0,1fr)"><div class="lab">${l} ms</div><div>${bar(S[k][0][i],S[k][2],'s1','Carries on')}${bar(S[k][1][i],S[k][2],'s2','Waits')}</div></div>`).join('');
+}</script>
+</body></html>

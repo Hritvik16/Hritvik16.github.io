@@ -12,6 +12,7 @@ Edit [`projects.json`](projects.json) and push to `main`. Cards and category fil
 - `live_url` and `github_url`: use `null` if there isn't one.
 - `live_label`: optional text for the demo link. The default is "Open demo".
 - `report`: `true` if `live_url` is a report, so it doesn't get a "Live demo" badge.
+- `report_url`: optional project report, shown as "Read the report" next to the demo link.
 - `credit`: optional line for teammates.
 - `image`: a 1200 × 675 WebP in `assets/`, ideally under 300 KB. Describe it in `image_alt`.
 

@@ -26,9 +26,11 @@ function picture(project, eager) {
     alt: project.image_alt || "",
     src: project.image,
   });
-  if (!project.live_url) return el("div", { className: "shot" }, img);
-  const a = el("a", { className: isDemo(project) ? "shot demo" : "shot", href: project.live_url }, img);
-  a.setAttribute("aria-label", `${project.live_label || "Open demo"}: ${project.title}`);
+  const href = project.live_url || project.report_url;
+  if (!href) return el("div", { className: "shot" }, img);
+  const a = el("a", { className: isDemo(project) ? "shot demo" : "shot", href }, img);
+  const label = project.live_url ? project.live_label || "Open demo" : "Read the report";
+  a.setAttribute("aria-label", `${label}: ${project.title}`);
   return a;
 }
 
@@ -44,6 +46,7 @@ function card(project, eager = false) {
 
   const links = el("div", { className: "links" });
   if (project.live_url) links.append(link(project.live_label || "Open demo", project.live_url, project));
+  if (project.report_url) links.append(link("Read the report", project.report_url, project));
   if (project.github_url) links.append(link("View code", project.github_url, project));
   if (links.children.length) body.append(links);
   return el("article", {}, picture(project, eager), body);

@@ -1,0 +1,157 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shift Alchemist project report</title>
+<meta name="description" content="A 3D browser game about simulated liquids and switchable gravity, made for GitHub Game Off 2026.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;750&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--ink:light-dark(#191919,#efefef);--mut:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#dcdcdc,#3a3a3a);--sea:light-dark(#173a7a,#12295a);--track:light-dark(#f0f0f0,#262626);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--rest:light-dark(#b5b5b5,#686868)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.band>*{max-width:1120px;margin-inline:auto}
+header{background:var(--sea);color:#fff}header .mut{color:#cfdcf5}h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;font-weight:750;margin:0 auto 14px;text-wrap:balance}
+h2{font-size:clamp(23px,2.6vw,30px);line-height:1.15;font-weight:750;margin:0 auto 10px;text-wrap:balance}h3{font-size:17px;margin:26px 0 6px}p{max-width:70ch;margin:0 0 14px}.band>p{margin-inline:auto;max-width:1120px}.band>p>span{display:block;max-width:70ch}
+.mut{color:var(--mut)}.small{font-size:14px}section+section{border-top:1px solid var(--line)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:center}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,48px)}
+@media(max-width:820px){.split,.two{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0}img{max-width:100%;height:auto;display:block;border-radius:4px}figcaption{font-size:14px;margin-top:8px;color:var(--mut)}header figcaption{color:#cfdcf5}
+.row{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr);gap:4px 14px;align-items:center;padding:7px 0}.lab{font-size:15px;line-height:1.3}.plot{position:relative}
+.bar{display:flex;align-items:center;gap:8px;margin:2px 0;font-size:14px;font-variant-numeric:tabular-nums}.fill{height:18px;border-radius:0 4px 4px 0;flex:none}.stack{display:flex;gap:2px;height:22px}.stack i{display:block}
+.ref{position:absolute;top:-5px;bottom:-5px;border-left:1.5px dashed var(--mut)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:8px auto 12px}.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mut);font-weight:600}
+details{margin-top:14px}summary{cursor:pointer;min-height:32px;font-size:15px}ul{padding-left:20px;max-width:75ch}li{margin:7px 0}code{overflow-wrap:anywhere;font-size:.9em}
+h4{font-size:17px;margin:22px 0 6px}h3{font-size:clamp(19px,2vw,22px);line-height:1.2;margin:0 auto 8px;text-wrap:balance}
+.sub{margin-top:clamp(36px,4vw,52px)!important}.sub>p>span{display:block;max-width:70ch}
+nav{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px}nav a{color:inherit;padding:6px 0}a{color:light-dark(#1b62b8,#7db6f5)}header a{color:#fff}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px 28px}.facts b{display:block;font-size:26px;line-height:1.15;font-weight:750;font-variant-numeric:tabular-nums}.facts span{font-size:14px;color:var(--mut)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.5vw,28px)}@media(max-width:820px){.three{grid-template-columns:minmax(0,1fr)}}section{scroll-margin-top:8px}</style></head><body>
+<header class="band"><div class="split"><div><h1>Shift Alchemist: a browser game where every litre of liquid is accounted for</h1>
+<p>A 3D action game made in two weeks for GitHub Game Off 2026, whose theme was SHIFT. You suck up oil, water, cryo and acid, spray them at enemies, set off reactions, and flip gravity.</p>
+<p>The liquids are really simulated. Nine days in, testing showed that the best way to win was to ignore them. This report covers how that was found and fixed.</p>
+<p>The frame rate of the final build was never measured on a quiet machine.</p>
+<p class="mut small">Closing report, December 2026. <a href="https://blackthunder666.itch.io/shift-alchemist">Play on itch.io</a> · <a href="https://github.com/Hritvik16/Shift-Alchemist">Code on GitHub</a></p></div>
+<figure><img src="img/alchemy.jpg" width="1280" height="720" alt="Player in a dark cargo hold facing a row of frozen, burning and acid-covered robots"><figcaption>One room, several reactions. Look along the row of enemies: pale blue ones are frozen, orange ones are burning, and the green one is coated in acid.</figcaption></figure></div></header>
+<main>
+<section class="band"><nav aria-label="Contents"><a href="#built">What was built</a><a href="#how">How it works</a><a href="#chaos">Chain reactions</a><a href="#fix">The redesign</a><a href="#bugs">Bugs</a><a href="#end">Limits and credits</a></nav>
+<div class="facts" style="margin-top:22px"><div><b>4</b><span>liquids to carry and mix</span></div><div><b>0.1 m</b><span>voxel size; one voxel holds one litre</span></div><div><b>0 L</b><span>lost or gained across 54 test rooms</span></div><div><b>188</b><span>automated tests passing on 28 November</span></div><div><b>103</b><span>commits, 17 November to 1 December</span></div></div></section>
+
+<section class="band" id="built"><h2>A full run: a safe room, four sectors and a boss</h2>
+<p><span>The game was finished and released. A run starts in a safe room with practice targets, goes through four sectors built from a seed (a number that decides the layout), and ends at a reactor that must be flooded and then electrocuted.</span></p>
+
+<div class="scroll"><table><thead><tr><th>Part</th><th>What is in it</th></tr></thead><tbody>
+<tr><td><b>Liquids</b></td><td>Oil burns, water conducts electricity, cryo freezes, acid eats material. You start with oil and water and unlock the rest.</td></tr>
+<tr><td><b>Gravity</b></td><td>Switch the room to weightless, double or upside down at any time, with a short wait between switches.</td></tr>
+<tr><td><b>Tools</b></td><td>A heat bolt, a shove, a dash that lights oil and charges water, and a siphon to refill the tank.</td></tr>
+<tr><td><b>Enemies</b></td><td>Five body types with variants. Each can be soaked, frozen, lit or shocked.</td></tr>
+<tr><td><b>Chaos Room</b></td><td>A hand-built room full of tanks, pipes and barrels, made for setting off chain reactions.</td></tr>
+<tr><td><b>Extras</b></td><td>A daily seed, three pace settings, gamepad support, upgrades, and patterns on liquids for colour-blind players.</td></tr>
+</tbody></table></div>
+
+<div class="two" style="margin-top:26px"><figure><img src="img/gravity.jpg" width="1280" height="720" loading="lazy" alt="Player tumbling sideways among glowing pink cubes in a dark room"><figcaption>Gravity just flipped to minus 1 G. Look at the player, centre, tipped sideways in mid-air.</figcaption></figure><figure><img src="img/arrival.jpg" width="1280" height="720" loading="lazy" alt="Armoured player in the arrival bay with on-screen gauges"><figcaption>The arrival bay. Look at the bar along the bottom: each liquid has its own tank gauge.</figcaption></figure></div>
+
+<p><span>All art and sound is generated by code. No outside art or audio files are used.</span></p>
+</section>
+
+<section class="band" id="how"><h2>The world is a grid of litres, updated 60 times a second</h2>
+<div class="scroll"><table><thead><tr><th>Part</th><th>How it works</th></tr></thead><tbody>
+<tr><td><b>Storage</b></td><td>Each voxel packs its material, temperature, damage and timers into one 32-bit number. The largest sector is 288 by 128 by 192, about 7.1 million voxels.</td></tr>
+<tr><td><b>Flow</b></td><td>A cellular automaton: each cell of liquid follows simple rules about its neighbours, such as fall, then spread sideways. Only cells that might move are processed, up to 65,536 at once.</td></tr>
+<tr><td><b>Spray</b></td><td>Liquid from the nozzle flies as droplets, then becomes grid liquid again where it lands.</td></tr>
+<tr><td><b>Reactions</b></td><td>Checked 15 times a second: fire, steam, freezing, shocks, acid burns and explosions.</td></tr>
+<tr><td><b>Heavy load</b></td><td>When too much is moving, distant areas update every other step. The rule is fixed, so results stay repeatable.</td></tr>
+</tbody></table></div>
+
+<div class="sub"><h3>A ledger catches any liquid that appears or vanishes</h3><p><span>For each liquid, the game adds up what is in the room, in the air, in the tank and on enemies, plus what has burned or boiled away. The total must not change. In a test of 54 rooms (three seeds, three pace settings, 30 seconds of automatic play each) the error was exactly zero after fixes.</span></p>
+</div>
+
+<div class="sub"><h3>The same inputs always give the same game</h3><p><span>A recording is only a seed and a list of button presses. Playing it back rebuilds the whole run. The tests replay two recordings and compare a fingerprint of the final state, so an accidental change to the rules fails the test.</span></p>
+</div>
+</section>
+
+<section class="band" id="chaos"><h2>One shot can release 1,960 litres</h2>
+<p><span>The Chaos Room is built so that small actions grow. These are scripted tests from the doorway, with no enemies.</span></p>
+
+<figure><img src="img/chaos.jpg" width="1280" height="720" loading="lazy" alt="Player dashing past crates through a shower of burning sparks"><figcaption>A dash through burning debris. Look at the pale green copies behind the player: they mark the path of the dash.</figcaption></figure>
+<div class="sub"><h3>Litres released by each chain reaction</h3><div><div class="row"><div class="lab">Water tower, 1 shot</div><div class="plot"><div class="bar" title="Litres: 1960 L"><span class="fill" style="width:calc((100% - 52px)*0.3901);background:var(--s1)"></span>1960</div></div></div>
+<div class="row"><div class="lab">Gas pipe, 2 shots</div><div class="plot"><div class="bar" title="Litres: 1399 L"><span class="fill" style="width:calc((100% - 52px)*0.2785);background:var(--s1)"></span>1399</div></div></div>
+<div class="row"><div class="lab">Oil tank, 2 shots</div><div class="plot"><div class="bar" title="Litres: 1664 L"><span class="fill" style="width:calc((100% - 52px)*0.3312);background:var(--s1)"></span>1664</div></div></div>
+<div class="row"><div class="lab">All three, 5 shots</div><div class="plot"><div class="bar" title="Litres: 5024 L"><span class="fill" style="width:calc((100% - 52px)*1.0000);background:var(--s1)"></span>5024</div></div></div>
+</div>
+</div>
+
+<div class="scroll"><table><thead><tr><th>Start</th><th>Linked events</th><th>Typical update</th><th>Slowest 1% of updates</th></tr></thead><tbody>
+<tr><td><b>Water tower</b></td><td>125</td><td>7.8 ms</td><td>25.3 ms</td></tr>
+<tr><td><b>Gas pipe</b></td><td>91</td><td>1.3 ms</td><td>9.3 ms</td></tr>
+<tr><td><b>Oil tank</b></td><td>43</td><td>6.5 ms</td><td>14.6 ms</td></tr>
+<tr><td><b>All three</b></td><td>310</td><td>10.2 ms</td><td>25.0 ms</td></tr>
+</tbody></table></div>
+
+<p class="small mut"><span>A player&#39;s full suit holds 72 L, under 1% of the 8,248 L stored in the room. The game has 16.7 ms for each update, so the largest reactions can cause a stutter. In ordinary sectors a typical update took 1.0 ms and the slowest 1% took 3.5 ms. All were measured on 27 November on an M1 MacBook Air that was also running another heavy job, so they are likely pessimistic.</span></p>
+</section>
+
+<section class="band" id="fix"><h2>"The best way to play today is to ignore the fluid sim"</h2>
+<p><span>That line opens the project&#39;s own design review of 26 November. Three scripted players had each fought through three sectors with three seeds. One used liquids, one only shot and shoved, and one mostly pressed the "flip gravity" button.</span></p>
+
+<div class="scroll"><table><thead><tr><th>Scripted player</th><th>Typical time to kill</th><th>Deaths</th></tr></thead><tbody>
+<tr><td><b>Gravity button</b></td><td>0.6 s</td><td>0</td></tr>
+<tr><td><b>Liquids</b></td><td>2.3 s</td><td>5</td></tr>
+<tr><td><b>Shoot and shove</b></td><td>2.6 s</td><td>1</td></tr>
+</tbody></table></div>
+
+<p><span>Across ten seeds, one press of the button at the first door killed 18 of 29 enemies, through walls. Meanwhile, one spark could burn every piece of wood in a sector in 8.5 seconds, and a coding error let a single blob of cryo hit the same enemy again every step.</span></p>
+
+<div class="sub"><h3>The redesign turned the review&#39;s complaints into targets</h3><div class="scroll"><table><thead><tr><th>Check</th><th>Before</th><th>After</th></tr></thead><tbody>
+<tr><td><b>Enemies killed by one gravity press at the door</b></td><td>62%</td><td>7%</td></tr>
+<tr><td><b>Damage players take when weightless, against normal gravity</b></td><td>0%</td><td>90%</td></tr>
+<tr><td><b>Damage from shoving an enemy into a wall</b></td><td>1</td><td>39</td></tr>
+<tr><td><b>Wood burned by one spark</b></td><td>All 7,080 voxels</td><td>One section</td></tr>
+<tr><td><b>Enemies standing near something reactive</b></td><td>40%</td><td>74%</td></tr>
+<tr><td><b>Deaths of the liquid-using player</b></td><td>5</td><td>0</td></tr>
+<tr><td><b>Time to kill, liquids against shooting</b></td><td>0.70 times</td><td>0.76 times</td></tr>
+</tbody></table></div>
+
+<p class="small mut"><span>The last row looks like a step back. The earlier figure was inflated by the cryo error, which did the killing. Gravity rules changed again before release, so its numbers describe the late-November build.</span></p>
+</div>
+
+<div class="sub"><h3>A second pass fixed the first few seconds</h3><p><span>Rooms still felt cramped, enemies attacked about 0.6 seconds after you entered, and the tank began empty. Rooms grew from 26 to 34 m² of floor per enemy to 61 to 89 m², and the tank now starts full of oil and water.</span></p>
+
+<div class="key"><span><i style="background:var(--s1)"></i>Empty tank</span><span><i style="background:var(--s2)"></i>Starting tank</span><span>Seconds until a scripted player&#39;s first reaction</span></div>
+
+<div><div class="row"><div class="lab">Sector 1</div><div class="plot"><div class="bar" title="Empty tank: 4.8 s"><span class="fill" style="width:calc((100% - 52px)*0.4000);background:var(--s1)"></span>4.8</div><div class="bar" title="Starting tank: 0.4 s"><span class="fill" style="width:calc((100% - 52px)*0.0333);background:var(--s2)"></span>0.4</div></div></div>
+<div class="row"><div class="lab">Sector 2</div><div class="plot"><div class="bar" title="Empty tank: 8.0 s"><span class="fill" style="width:calc((100% - 52px)*0.6667);background:var(--s1)"></span>8.0</div><div class="bar" title="Starting tank: 0.3 s"><span class="fill" style="width:calc((100% - 52px)*0.0250);background:var(--s2)"></span>0.3</div></div></div>
+<div class="row"><div class="lab">Sector 3</div><div class="plot"><div class="bar" title="Empty tank: 11.5 s"><span class="fill" style="width:calc((100% - 52px)*0.9583);background:var(--s1)"></span>11.5</div><div class="bar" title="Starting tank: 0.4 s"><span class="fill" style="width:calc((100% - 52px)*0.0333);background:var(--s2)"></span>0.4</div></div></div>
+<div class="row"><div class="lab">Sector 4</div><div class="plot"><div class="bar" title="Empty tank: 2.1 s"><span class="fill" style="width:calc((100% - 52px)*0.1750);background:var(--s1)"></span>2.1</div><div class="bar" title="Starting tank: 0.4 s"><span class="fill" style="width:calc((100% - 52px)*0.0333);background:var(--s2)"></span>0.4</div></div></div>
+</div>
+
+<p class="small mut"><span>The script begins every sector with a full tank, which flatters sectors 2 to 4.</span></p>
+</div>
+</section>
+
+<section class="band" id="bugs"><h2>The ledger and the bots found bugs a playtest could miss</h2>
+<div class="scroll"><table><thead><tr><th>What happened</th><th>Cause</th></tr></thead><tbody>
+<tr><td><b>Doors stayed locked after a fight</b></td><td>Small enemies had slipped through the hull into the void. They still counted as alive.</td></tr>
+<tr><td><b>Water turned into oil</b></td><td>Draining an enemy could put its water in the oil tank, where it was relabelled. The ledger showed the mismatch.</td></tr>
+<tr><td><b>Memory grew with every room</b></td><td>Removed objects never freed their 3D shapes: 94 became 387 after a handful of room changes and restarts.</td></tr>
+<tr><td><b>Player hidden by the camera</b></td><td>With a wall close behind, the camera rose over the player&#39;s head and lost them.</td></tr>
+</tbody></table></div>
+
+<p><span>All four were fixed, except that the camera can still lose the player when their back is flat against a wall.</span></p>
+</section>
+
+<section class="band" id="end"><h2>What this report can&#39;t tell you, and who made what</h2>
+<ul><li><b>Final speed is unknown.</b> An early build ran at 60 frames a second on an M1 MacBook Air on 20 November. Much was added after that, and later timings shared the machine with another job.</li><li><b>The figures here are from 26 to 28 November.</b> The release followed on 1 December, after many more changes.</li><li><b>Scripted players are not people.</b> They show that a tactic is too strong, not that the game is fun.</li><li><b>At the last check</b> the camera still jumped now and then while walking, and the simulation shared one processor thread with the drawing.</li></ul>
+
+<p><span>The project credits human direction, game design, tuning and testing, with AI coding assistants used for writing and refactoring code, visual polish, and generating and reviewing tests. It is built on three.js (MIT licence).</span></p>
+
+<p><span><a href="https://blackthunder666.itch.io/shift-alchemist">Play it</a> · <a href="https://github.com/Hritvik16/Shift-Alchemist">Read the code</a> (MIT licence)</span></p>
+
+<p class="small mut" style="margin-top:18px"><span><b>How AI was used:</b> AI tools also helped write this report.</span></p><details><summary>Where each number comes from</summary><ul class="small">
+<li>Scripted players and the opening quote: <code>docs/DESIGN_REVIEW_2026-11-26.md</code></li>
+<li>Before and after: <code>docs/REDESIGN_PROGRESS.md</code>. Rooms, first seconds and starting tank: <code>docs/FUN_PASS.md</code></li>
+<li>Chain reactions: <code>docs/CHAOS_ROOM.md</code></li>
+<li>54-room test, bugs and sector timings: <code>docs/QA_2026-11-27.md</code>. Test count and camera: <code>docs/POLISH_2026-11-28.md</code></li>
+<li>Early frame rate: <code>docs/perf-log.md</code></li>
+<li>Limits and gravity rules: <code>src/core/balance.ts</code>, <code>src/core/shift.ts</code></li>
+<li>Dates and commits: git history. AI and third-party credits: <code>README.md</code>, <code>CREDITS.md</code></li>
+</ul></details></section>
+
+</main></body></html>

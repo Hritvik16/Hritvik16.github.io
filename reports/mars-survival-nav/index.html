@@ -1,0 +1,138 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mars Survival Nav project report</title>
+<meta name="description" content="A browser route planner for Mars astronauts on foot, with procedurally generated terrain at four real landing sites.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;750&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191919);--ink:light-dark(#191919,#efefef);--mut:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#dcdcdc,#3a3a3a);--sea:light-dark(#173a7a,#12295a);--track:light-dark(#f0f0f0,#262626);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--rest:light-dark(#b5b5b5,#686868)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.band>*{max-width:1120px;margin-inline:auto}
+header{background:var(--sea);color:#fff}header .mut{color:#cfdcf5}h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;font-weight:750;margin:0 auto 14px;text-wrap:balance}
+h2{font-size:clamp(23px,2.6vw,30px);line-height:1.15;font-weight:750;margin:0 auto 10px;text-wrap:balance}h3{font-size:17px;margin:26px 0 6px}p{max-width:70ch;margin:0 0 14px}.band>p{margin-inline:auto;max-width:1120px}.band>p>span{display:block;max-width:70ch}
+.mut{color:var(--mut)}.small{font-size:14px}section+section{border-top:1px solid var(--line)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:center}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,48px)}
+@media(max-width:820px){.split,.two{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0}img{max-width:100%;height:auto;display:block;border-radius:4px}figcaption{font-size:14px;margin-top:8px;color:var(--mut)}header figcaption{color:#cfdcf5}
+.row{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr);gap:4px 14px;align-items:center;padding:7px 0}.lab{font-size:15px;line-height:1.3}.plot{position:relative}
+.bar{display:flex;align-items:center;gap:8px;margin:2px 0;font-size:14px;font-variant-numeric:tabular-nums}.fill{height:18px;border-radius:0 4px 4px 0;flex:none}.stack{display:flex;gap:2px;height:22px}.stack i{display:block}
+.ref{position:absolute;top:-5px;bottom:-5px;border-left:1.5px dashed var(--mut)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:8px auto 12px}.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mut);font-weight:600}
+details{margin-top:14px}summary{cursor:pointer;min-height:32px;font-size:15px}ul{padding-left:20px;max-width:75ch}li{margin:7px 0}code{overflow-wrap:anywhere;font-size:.9em}
+h4{font-size:17px;margin:22px 0 6px}h3{font-size:clamp(19px,2vw,22px);line-height:1.2;margin:0 auto 8px;text-wrap:balance}
+.sub{margin-top:clamp(36px,4vw,52px)!important}.sub>p>span{display:block;max-width:70ch}
+nav{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px}nav a{color:inherit;padding:6px 0}a{color:light-dark(#1b62b8,#7db6f5)}header a{color:#fff}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px 28px}.facts b{display:block;font-size:26px;line-height:1.15;font-weight:750;font-variant-numeric:tabular-nums}.facts span{font-size:14px;color:var(--mut)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.5vw,28px)}@media(max-width:820px){.three{grid-template-columns:minmax(0,1fr)}}section{scroll-margin-top:8px}</style></head><body>
+<header class="band"><div class="split"><div><h1>Mars Survival Nav: routes an astronaut can walk, and walk back from</h1>
+<p>A browser tool that plans walking routes around steep slopes and loose sand, then estimates the oxygen, water and battery each one uses. It was made for the 2026 NASA Space Apps Challenge.</p>
+<p><b>The terrain is not real elevation data.</b> Each site has the coordinates of a real place on Mars, but its ground is procedurally generated.</p>
+<p class="mut small">Closing report, December 2026. <a href="https://hritvik16.github.io/mars-survival-nav/">Open the app</a> · <a href="https://github.com/Hritvik16/mars-survival-nav">Code on GitHub</a></p></div>
+<figure><img src="img/app.webp" width="1200" height="675" alt="Brown 3D terrain with a habitat marker, three waypoints and a wrist-computer panel"><figcaption>The app at Mount Sharp. Look at the panel on the right: with a 15.5 kg pack, 75% of the area is close enough to walk to and return from.</figcaption></figure></div></header>
+<main>
+<section class="band"><nav aria-label="Contents"><a href="#built">What it does</a><a href="#how">How it works</a><a href="#results">Results</a><a href="#pack">Heavier packs</a><a href="#limits">Limits</a><a href="#end">Credits and sources</a></nav>
+<div class="facts" style="margin-top:22px"><div><b>4</b><span>sites, each 2 km square</span></div><div><b>76 KB</b><span>of terrain data per site</span></div><div><b>0 m</b><span>of loose sand on the four test routes</span></div><div><b>95 L</b><span>oxygen allowed for one trip out and back</span></div></div></section>
+
+<section class="band" id="built"><h2>You pick a goal; it finds the way there and checks the way back</h2>
+<p><span>Everything runs in the browser, with no server. Click the ground or a waypoint and the app draws a route, then shows its steepest slope, oxygen, cooling water, battery and expected position error.</span></p>
+
+<div class="scroll"><table><thead><tr><th>Tool</th><th>What it answers</th></tr></thead><tbody>
+<tr><td><b>Route planner</b></td><td>Which path avoids steep ground, sand, rough ground and radio dead zones?</td></tr>
+<tr><td><b>Walk-back map</b></td><td>Which places can I reach and still get home from on 95 litres of oxygen?</td></tr>
+<tr><td><b>Science loop</b></td><td>In what order should I visit every waypoint?</td></tr>
+<tr><td><b>Radio relay</b></td><td>Where should I put one relay mast to cover the most ground?</td></tr>
+<tr><td><b>Hazard block</b></td><td>Something is in the way. What is the new route? (Shift and click)</td></tr>
+<tr><td><b>Shelter search</b></td><td>Where is the nearest spot with little open sky, to cut radiation?</td></tr>
+<tr><td><b>Pack loadout</b></td><td>What do six instruments, up to 40.4 kg in all, do to every answer above?</td></tr>
+</tbody></table></div>
+
+<p><span>It also has map layers, a helmet view, and a plan where a rover carries the load part of the way.</span></p>
+</section>
+
+<section class="band" id="how"><h2>The planner treats danger as extra distance</h2>
+<p><span>The ground is a grid of 128 by 128 squares, each about 16 m wide. The planner uses A* (say "A star"), a standard search that finds the cheapest path across a grid. Here "cheap" does not mean short. Each step costs its length, multiplied up for anything that makes it worse.</span></p>
+
+<div class="scroll"><table><thead><tr><th>What adds cost</th><th>Rule</th></tr></thead><tbody>
+<tr><td><b>Slope</b></td><td>Uphill cost grows with the square of the angle. Going down costs extra beyond 6°, for braking.</td></tr>
+<tr><td><b>Too steep</b></td><td>Squares above a limit are closed. The limit is 29.7° with a 15.5 kg pack and falls as the pack gets heavier.</td></tr>
+<tr><td><b>Loose sand</b></td><td>Judged by how slowly the ground heats and cools. Loose sand changes temperature fast.</td></tr>
+<tr><td><b>Shadow</b></td><td>Costs more in the dark, and more again if you would arrive after about 17:12 local time.</td></tr>
+<tr><td><b>Radiation and radio</b></td><td>Wide-open sky and lost radio contact both add cost.</td></tr>
+</tbody></table></div>
+
+<div class="sub"><h3>The walk-back map searches twice</h3><p><span>One search spreads out from the habitat with a full pack. A second works out the trip home, with slopes reversed and 3 kg of samples added. Adding a 15-minute stop gives the oxygen for the round trip to every square. Anything over 95 L is marked as out of reach.</span></p>
+</div>
+
+<div class="sub"><h3>Without radio, the position estimate drifts</h3><p><span>There is no GPS on Mars. With radio contact, the model assumes an error of 0.8 m. Without it, the error grows by 2.8% of the distance walked, unless landmarks are in view to correct it.</span></p>
+</div>
+</section>
+
+<section class="band" id="results"><h2>Planned routes were gentler at every site, but one used more oxygen</h2>
+<p><span>Each site has a test walk from the habitat to Waypoint 1, with a 15.5 kg pack, leaving at 14:00. The planned route is compared with walking straight there.</span></p>
+
+<figure><img src="img/routes.jpg" width="1400" height="1400" loading="lazy" alt="Four shaded terrain maps, each with a planned route and a straight line between habitat and waypoint"><figcaption>The four test walks, drawn for this report from the app&#39;s terrain files. Cyan is the planned route, red the straight line, pale yellow loose sand. Look at Arcadia, bottom left: the straight line crosses a crater full of sand and the planned route goes around.</figcaption></figure>
+<div class="sub"><h3>Steepest slope on the way, in degrees</h3><div class="key"><span><i style="background:var(--s1)"></i>Planned route</span><span><i style="background:var(--s2)"></i>Straight line</span><span>Dashed line: 29.7°, the limit with this pack</span></div>
+
+<div><div class="row"><div class="lab">Mount Sharp</div><div class="plot"><div class="bar" title="Planned: 13.5°"><span class="fill" style="width:calc((100% - 52px)*0.2700);background:var(--s1)"></span>13.5</div><div class="bar" title="Straight: 45.1°"><span class="fill" style="width:calc((100% - 52px)*0.9020);background:var(--s2)"></span>45.1</div><span class="ref" style="left:calc((100% - 52px)*0.5940)"></span></div></div>
+<div class="row"><div class="lab">Deuteronilus Mensae</div><div class="plot"><div class="bar" title="Planned: 14.5°"><span class="fill" style="width:calc((100% - 52px)*0.2900);background:var(--s1)"></span>14.5</div><div class="bar" title="Straight: 18°"><span class="fill" style="width:calc((100% - 52px)*0.3600);background:var(--s2)"></span>18</div><span class="ref" style="left:calc((100% - 52px)*0.5940)"></span></div></div>
+<div class="row"><div class="lab">Arcadia Planitia</div><div class="plot"><div class="bar" title="Planned: 4.6°"><span class="fill" style="width:calc((100% - 52px)*0.0920);background:var(--s1)"></span>4.6</div><div class="bar" title="Straight: 29.5°"><span class="fill" style="width:calc((100% - 52px)*0.5900);background:var(--s2)"></span>29.5</div><span class="ref" style="left:calc((100% - 52px)*0.5940)"></span></div></div>
+<div class="row"><div class="lab">Phlegra Montes</div><div class="plot"><div class="bar" title="Planned: 19.1°"><span class="fill" style="width:calc((100% - 52px)*0.3820);background:var(--s1)"></span>19.1</div><div class="bar" title="Straight: 29°"><span class="fill" style="width:calc((100% - 52px)*0.5800);background:var(--s2)"></span>29</div><span class="ref" style="left:calc((100% - 52px)*0.5940)"></span></div></div>
+</div>
+
+<p class="small mut"><span>On Mount Sharp the straight line is too steep to walk. At Arcadia and Phlegra it is just inside the limit.</span></p>
+</div>
+
+<div class="sub"><h3>What the detour costs and saves</h3><div class="scroll"><table><thead><tr><th>Site</th><th>Distance: planned / straight</th><th>Loose sand: planned / straight</th><th>Oxygen one way: planned / straight</th></tr></thead><tbody>
+<tr><td><b>Mount Sharp</b></td><td>1,830 / 1,539 m</td><td>0 / 278 m</td><td>45.1 / 55.1 L</td></tr>
+<tr><td><b>Deuteronilus Mensae</b></td><td>1,676 / 1,464 m</td><td>0 / 330 m</td><td>49.4 / 55.0 L</td></tr>
+<tr><td><b>Arcadia Planitia</b></td><td>1,472 / 945 m</td><td>0 / 388 m</td><td>32.1 / 41.4 L</td></tr>
+<tr><td><b>Phlegra Montes</b></td><td>1,844 / 1,567 m</td><td>0 / 0 m</td><td>63.7 / 58.6 L</td></tr>
+</tbody></table></div>
+
+<p><span>At three sites the longer route still used less oxygen, because sand is tiring to cross. At Mount Sharp and Arcadia it also climbed less. At Phlegra there was no sand to avoid and the climb was almost the same, so the gentler path simply cost 5.2 L more. The planner minimises danger, not oxygen.</span></p>
+</div>
+
+<div class="sub"><h3>Full loops and relay masts</h3><div class="scroll"><table><thead><tr><th>Site</th><th>Best loop</th><th>Loop oxygen</th><th>Radio coverage: before / with one relay</th></tr></thead><tbody>
+<tr><td><b>Mount Sharp</b></td><td>4.66 km, 3 waypoints</td><td>139.7 L</td><td>76% / 88%</td></tr>
+<tr><td><b>Deuteronilus Mensae</b></td><td>3.89 km, 2 waypoints</td><td>110.7 L</td><td>34% / 48%</td></tr>
+<tr><td><b>Arcadia Planitia</b></td><td>3.55 km, 2 waypoints</td><td>90.2 L</td><td>32% / 57%</td></tr>
+<tr><td><b>Phlegra Montes</b></td><td>4.18 km, 2 waypoints</td><td>129.4 L</td><td>41% / 73%</td></tr>
+</tbody></table></div>
+
+<p><span>The app judges loops against the full 180 L tank, not the 95 L limit used for single trips. Three of these four loops would fail the stricter limit. So would the single trip to Waypoint 1 at Phlegra, at 98.2 L there and back.</span></p>
+</div>
+
+<p class="small mut"><span>Finding a route took 2.6 to 4.2 ms in the project&#39;s benchmark. That is one run on a computer the report does not name, so read it as "instant", not as a precise figure.</span></p>
+</section>
+
+<section class="band" id="pack"><h2>A heavier pack shrinks the safe area by up to 17 points</h2>
+<p><span>Weight raises the oxygen cost of every step and lowers the slope limit. Bars show the share of each site you could walk to and return from on 95 L.</span></p>
+
+<div class="key"><span><i style="background:var(--s1)"></i>15.5 kg pack (default)</span><span><i style="background:var(--s2)"></i>40.4 kg pack (all six instruments)</span></div>
+
+<div><div class="row"><div class="lab">Mount Sharp</div><div class="plot"><div class="bar" title="15.5 kg: 75%"><span class="fill" style="width:calc((100% - 52px)*0.7500);background:var(--s1)"></span>75</div><div class="bar" title="40.4 kg: 58%"><span class="fill" style="width:calc((100% - 52px)*0.5800);background:var(--s2)"></span>58</div></div></div>
+<div class="row"><div class="lab">Deuteronilus Mensae</div><div class="plot"><div class="bar" title="15.5 kg: 85%"><span class="fill" style="width:calc((100% - 52px)*0.8500);background:var(--s1)"></span>85</div><div class="bar" title="40.4 kg: 71%"><span class="fill" style="width:calc((100% - 52px)*0.7100);background:var(--s2)"></span>71</div></div></div>
+<div class="row"><div class="lab">Arcadia Planitia</div><div class="plot"><div class="bar" title="15.5 kg: 96%"><span class="fill" style="width:calc((100% - 52px)*0.9600);background:var(--s1)"></span>96</div><div class="bar" title="40.4 kg: 83%"><span class="fill" style="width:calc((100% - 52px)*0.8300);background:var(--s2)"></span>83</div></div></div>
+<div class="row"><div class="lab">Phlegra Montes</div><div class="plot"><div class="bar" title="15.5 kg: 60%"><span class="fill" style="width:calc((100% - 52px)*0.6000);background:var(--s1)"></span>60</div><div class="bar" title="40.4 kg: 45%"><span class="fill" style="width:calc((100% - 52px)*0.4500);background:var(--s2)"></span>45</div></div></div>
+</div>
+
+<figure><img src="img/walkback.jpg" width="1400" height="690" loading="lazy" alt="Two maps of Mount Sharp showing a smaller reachable area with the heavier pack"><figcaption>Mount Sharp, drawn for this report. The white line is the edge of the safe area and dark ground is outside it. Look at Waypoint 1: just inside on the left, well outside on the right, where the trip would need 110 L.</figcaption></figure></section>
+
+<section class="band" id="limits"><h2>It is a working prototype of the method, not a map of Mars</h2>
+<ul><li><b>The ground is generated.</b> One landform formula per site plus random detail, with heights exaggerated. A real NASA map tile is shown for context and shifts the ground by about half a metre at most.</li><li><b>Rock types and ice depths are also authored.</b> No radar or rover measurements are used.</li><li><b>Oxygen, water and battery use are estimates.</b> The formulas are the project&#39;s own and were not checked against real spacesuit data.</li><li><b>Shadows are a snapshot</b> taken at departure, from a simplified sun. They do not move as you walk.</li><li><b>Radio is all or nothing:</b> either there is a clear line to a mast or there is not.</li><li><b>The best route is not strictly guaranteed.</b> A shortcut in the search code could, in rare cases, return a slightly worse path.</li></ul>
+
+<p><span>To check the results, the main equations were rewritten separately in Python for this report and run on the app&#39;s terrain files. The slopes, sand distances, loops and safe-area percentages all matched. Relay coverage was rechecked for Mount Sharp only. This shows that the numbers follow from the model, not that the model matches Mars.</span></p>
+</section>
+
+<section class="band" id="end"><h2>Credits and sources</h2>
+<p><span>Code by Hritvik, under the MIT licence: <a href="https://github.com/Hritvik16/mars-survival-nav">repository</a>, <a href="https://hritvik16.github.io/mars-survival-nav/">live app</a>. Built with TypeScript, Vite and three.js. Map tiles are from NASA/JPL Mars Trek; surface photos are from the Curiosity and Phoenix missions (NASA/JPL).</span></p>
+
+<p class="small mut" style="margin-top:18px"><span><b>How AI was used:</b> AI tools helped with the web release and phone layout, and to write this report.</span></p><details><summary>Where each number comes from</summary><ul class="small">
+<li>Slopes, sand, loops, safe area, relay gain and search time: <code>BENCHMARKS.md</code></li>
+<li>Route lengths, oxygen per route, round trips and the 40.4 kg results: recomputed for this report with the equations in <code>src/core/pathfinder.ts</code>. They are not in the repository</li>
+<li>Cost rules, tank size and limits: <code>src/core/pathfinder.ts</code></li>
+<li>How the terrain is made: <code>tools/build_mars_sectors.mjs</code> and <code>README.md</code></li>
+<li>Known simplifications: the closing section of <code>ARCHITECTURE.md</code></li>
+</ul></details></section>
+
+</main></body></html>
