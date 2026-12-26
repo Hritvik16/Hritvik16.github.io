@@ -12,14 +12,14 @@
       "URP"
     ],
     "highlights": [
-      "Raymarches 0.1 m voxels in a compute shader, with coarser 0.2 m and 0.4 m detail levels out to 290 m",
+      "Raymarches 0.1 m voxels in a compute shader, with larger voxels farther away, so you can see across the island",
       "Computes fluid movement on the GPU, while the CPU stays the only writer of terrain; a CPU reference version checks the GPU results",
       "Generates a roughly 6 km island from a seed, with peaks up to 600 m, erosion, rivers and biomes, and streams it in chunks",
-      "Benchmarked on an 8 GB M1 MacBook Air: a 33.7 ms median frame in open terrain and 83.9 ms in dense forest, within 2.6 GB of memory"
+      "Benchmarked on an 8 GB M1 MacBook Air: a 35.2 ms median frame in open terrain and 96.6 ms in dense forest, within 2.3 GB of memory"
     ],
     "github_url": "https://github.com/Hritvik16/Voxel-Terraria-Prototype",
     "live_url": "reports/voxel-terraria/",
-    "live_label": "Read the benchmark report",
+    "live_label": "Read the project report",
     "report": true,
     "image": "assets/voxel-terraria-prototype.webp",
     "image_alt": "Cave opening in a grassy hillside made of small cubes",
